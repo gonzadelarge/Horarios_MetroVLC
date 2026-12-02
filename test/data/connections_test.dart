@@ -3,6 +3,7 @@ import 'package:horarios_metro_vlc/data/models/day_timetable.dart';
 import 'package:horarios_metro_vlc/data/models/departure.dart';
 import 'package:horarios_metro_vlc/data/services/connections.dart';
 import 'package:horarios_metro_vlc/modules/home/widgets/departures.dart';
+import 'package:horarios_metro_vlc/shared/connection_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,5 +100,56 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.textContaining('08:28', findRichText: true), findsNWidgets(3));
+  });
+
+  Future<void> pump(WidgetTester tester, Widget child) async {
+    tester.view.physicalSize = const Size(600, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: Scaffold(body: child)));
+  }
+
+  testWidgets('the first train reads top down: train, change station, next train', (tester) async {
+    final next = [at(8, 15), at(8, 45)].map(l1).toList();
+    await pump(
+      tester,
+      Departures(
+        next: next,
+        now: at(8, 0),
+        connections: {next[0]: l9(at(8, 28)), next[1]: l9(at(9, 8))},
+        transferAt: 'Àngel Guimerà',
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final train = tester.getTopLeft(find.text('L1').first);
+    final station = tester.getTopLeft(find.text('Transbordo en Àngel Guimerà'));
+    final connection = tester.getTopLeft(find.textContaining('08:28', findRichText: true).first);
+    expect(train.dy, lessThan(station.dy));
+    expect(station.dy, lessThan(connection.dy));
+    // The later train has its own connection, under its label.
+    final laterTrain = tester.getTopLeft(find.text('L1').last);
+    final laterConnection = tester.getTopLeft(find.textContaining('09:08', findRichText: true).first);
+    expect(laterConnection.dy, greaterThan(laterTrain.dy));
+    expect(laterConnection.dx, laterTrain.dx);
+    // One change icon in the steps, one before the later connection.
+    expect(find.byIcon(transferIcon), findsNWidgets(2));
+  });
+
+  testWidgets('the change station shows even without a known connection', (tester) async {
+    await pump(tester, Departures(next: [l1(at(8, 15))], now: at(8, 0), transferAt: 'Àngel Guimerà'));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Transbordo en Àngel Guimerà'), findsOneWidget);
+    expect(find.textContaining('L9', findRichText: true), findsNothing);
+  });
+
+  testWidgets('a direct trip shows no change', (tester) async {
+    await pump(tester, Departures(next: [at(8, 15), at(8, 45)].map(l1).toList(), now: at(8, 0)));
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Transbordo'), findsNothing);
+    expect(find.byIcon(transferIcon), findsNothing);
+    expect(find.text('L1'), findsNWidgets(2));
   });
 }

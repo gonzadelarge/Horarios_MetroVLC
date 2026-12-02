@@ -167,7 +167,10 @@ class _IncidentCard extends StatelessWidget {
   }
 }
 
-/// "L4". Neutral: no official line colours.
+/// "L4", a small neutral tag: no official line colours.
+///
+/// No `alignment` on the box: inside a [Wrap] it made each tag as wide as the card.
+/// The text is centred by `textAlign` within the minimum width instead.
 class _LineBadge extends StatelessWidget {
   const _LineBadge({required this.number, required this.t});
 
@@ -177,13 +180,17 @@ class _LineBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minWidth: 36),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: t.text, borderRadius: BorderRadius.circular(8)),
-      alignment: Alignment.center,
+      constraints: const BoxConstraints(minWidth: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: t.background,
+        border: Border.all(color: t.border),
+        borderRadius: BorderRadius.circular(6),
+      ),
       child: Text(
         'L$number',
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.background, fontFeatures: tabular),
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.text, fontFeatures: tabular),
       ),
     );
   }

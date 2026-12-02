@@ -1,0 +1,14 @@
+{
+  // The app has no data without the API URL and token: they come from the
+  // gitignored config/api.json (copy config/api.example.json to make it).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "horarios_metro_vlc",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=config/api.json"]
+    }
+  ]
+}

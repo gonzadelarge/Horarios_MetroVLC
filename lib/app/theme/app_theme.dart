@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Design tokens. Black, white and neutral greys plus one red accent.
+/// Design tokens. Black, white and neutral greys plus one crimson accent, the colour
+/// of the launcher icon.
 @immutable
 class AppTokens extends ThemeExtension<AppTokens> {
   const AppTokens({
@@ -33,8 +34,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
     text: Color(0xFF0B0B0B),
     muted: Color(0xFF5F5F5F),
     faint: Color(0xFFA6A6A6),
-    accent: Color(0xFFD7141F),
-    accentSoft: Color(0xFFFBE4E5),
+    // The crimson of the launcher icon (branding/icon_metro.svg).
+    accent: Color(0xFFD5063D),
+    accentSoft: Color(0xFFFBE4EA),
     onAccent: Color(0xFFFFFFFF),
   );
 
@@ -45,8 +47,10 @@ class AppTokens extends ThemeExtension<AppTokens> {
     text: Color(0xFFF5F5F5),
     muted: Color(0xFF9E9E9E),
     faint: Color(0xFF5C5C5C),
-    accent: Color(0xFFFF4B53),
-    accentSoft: Color(0xFF3A1215),
+    // Lighter than the light accent so it reads on black, and a little redder:
+    // at the icon's hue a light tint looks pink.
+    accent: Color(0xFFEC5165),
+    accentSoft: Color(0xFF3A1217),
     onAccent: Color(0xFF000000),
   );
 

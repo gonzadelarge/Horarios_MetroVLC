@@ -201,6 +201,11 @@ void main() {
     expect(find.text('SERVICIO ESPECIAL'), findsNWidgets(2));
     expect(find.text('L4'), findsNWidgets(2));
     expect(find.text('L10'), findsOneWidget);
+    // Small tags side by side, not one row per line across the whole card.
+    expect(tester.getTopLeft(find.text('L2')).dy, tester.getTopLeft(find.text('L1')).dy);
+    expect(tester.getTopLeft(find.text('L2')).dx, greaterThan(tester.getTopLeft(find.text('L1')).dx));
+    expect(tester.getSize(find.ancestor(of: find.text('L1'), matching: find.byType(Container)).first).width,
+        lessThan(60));
     expect(find.textContaining('Por reorganización del servicio'), findsOneWidget);
     expect(find.text('Ver en metrovalencia.es'), findsNWidgets(2));
     expect(find.text('Fuente: metrovalencia.es'), findsOneWidget);

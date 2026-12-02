@@ -20,11 +20,12 @@ class AboutView extends StatelessWidget {
     final dates = [
       Get.find<StationRepository>().feedDate(),
       Get.find<TimetableRepository>().newestFeedDate(),
-    ].nonNulls.toList()
-      ..sort();
+    ].nonNulls.toList()..sort();
     if (dates.isEmpty) return null;
     final parts = dates.last.split('-');
-    return parts.length == 3 ? '${parts[2]}/${parts[1]}/${parts[0]}' : dates.last;
+    return parts.length == 3
+        ? '${parts[2]}/${parts[1]}/${parts[0]}'
+        : dates.last;
   }
 
   @override
@@ -37,13 +38,26 @@ class AboutView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Acerca de')),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(20, 8, 20, 32 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          32 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
-          Text(appName, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.5, color: t.text)),
+          Text(
+            appName,
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.5,
+              color: t.text,
+            ),
+          ),
           const SizedBox(height: 2),
           Text('Versión $appVersion', style: note),
           const SizedBox(height: 16),
-          Text('App no oficial. No tiene relación con FGV ni con Metrovalencia.', style: body),
+          Text('App no oficial.', style: body),
           _Section(title: 'Horarios', t: t),
           Text(
             'Datos del Punto de Acceso Nacional de transporte (NAP), tratados por esta app. Powered by MITRAMS',
@@ -77,7 +91,12 @@ class _Section extends StatelessWidget {
       padding: const EdgeInsets.only(top: 28, bottom: 8),
       child: Text(
         title.toUpperCase(),
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.6, color: t.faint),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.6,
+          color: t.faint,
+        ),
       ),
     );
   }

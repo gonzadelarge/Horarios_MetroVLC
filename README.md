@@ -40,6 +40,19 @@ La app guarda los horarios que ya has consultado. Si te quedas sin cobertura en 
 
 No hace falta crear una cuenta ni dar datos personales.
 
+## Ejecutar en local
+
+La app saca todos los datos de su API. La URL y el token se pasan al compilar desde
+`config/api.json`, que no está en git. Cópialo de `config/api.example.json` y rellénalo.
+
+```
+flutter run --dart-define-from-file=config/api.json
+```
+
+Sin ese argumento la app arranca pero no puede cargar horarios. En VS Code,
+`.vscode/launch.json` ya lo pasa. En Android Studio, ponlo en Run > Edit Configurations >
+Additional run args.
+
 ## Licencia
 
 MIT. Ver [LICENSE](LICENSE).

@@ -207,16 +207,51 @@ class _Summary extends StatelessWidget {
             Text(details.join(' · '), style: TextStyle(fontSize: 13, color: t.muted, height: 1.4)),
           ],
           if (tt != null && tt.legs > 1) ...[
-            const SizedBox(height: 4),
-            Text(
-              tt.connection == null
-                  ? 'Con transbordo.'
-                  : 'Transbordo en ${tt.connection!.stationName}. Cada fila indica el tren siguiente.',
-              style: TextStyle(fontSize: 13, color: t.muted),
-            ),
+            const SizedBox(height: 8),
+            _TransferNote(station: tt.connection?.stationName),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// "Transbordo en Àngel Guimerà", with the change icon that also marks the
+/// connection in each row.
+class _TransferNote extends StatelessWidget {
+  const _TransferNote({required this.station});
+
+  final String? station;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final name = station;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(transferIcon, size: 16, color: t.muted),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                if (name == null)
+                  const TextSpan(text: 'Con transbordo.')
+                else ...[
+                  const TextSpan(text: 'Transbordo en '),
+                  TextSpan(text: name, style: TextStyle(fontWeight: FontWeight.w600, color: t.text)),
+                  const TextSpan(text: '. Debajo de cada tren, el que coges allí.'),
+                ],
+              ],
+            ),
+            style: TextStyle(fontSize: 13, height: 1.4, color: t.muted),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -279,7 +314,7 @@ class _Row extends StatelessWidget {
                       TrainLabel(train: train, fontSize: 14),
                       if (connection != null) ...[
                         const SizedBox(height: 2),
-                        ConnectionLabel(connection: connection!, maxLines: 1, fontSize: 13),
+                        ConnectionLabel(connection: connection!),
                       ],
                     ],
                   ),
