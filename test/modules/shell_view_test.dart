@@ -218,7 +218,7 @@ void main() {
     await tester.tap(find.byTooltip('Acerca de'));
     await tester.pumpAndSettle();
 
-    expect(find.text('App no oficial. No tiene relación con FGV ni con Metrovalencia.'), findsOneWidget);
+    expect(find.text('App no oficial.'), findsOneWidget);
     expect(find.textContaining('Powered by MITRAMS'), findsOneWidget);
     expect(find.text('Datos de horarios actualizados el 24/11/2026'), findsOneWidget);
     expect(find.text('Avisos de metrovalencia.es'), findsOneWidget);
