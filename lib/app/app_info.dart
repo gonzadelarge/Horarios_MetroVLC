@@ -4,4 +4,4 @@ const appName = 'Horarios Metro VLC';
 
 /// Shown in "Acerca de". Keep equal to `version` in pubspec.yaml without the `+N`
 /// (test/core/app_info_test.dart checks it).
-const appVersion = '1.0.0';
+const appVersion = '1.0.1';
