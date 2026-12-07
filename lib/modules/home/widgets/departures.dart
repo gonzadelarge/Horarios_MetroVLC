@@ -2,37 +2,42 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/time_format.dart';
+import '../../../data/models/day_timetable.dart';
 import '../../../data/models/departure.dart';
 import '../../../shared/connection_label.dart';
+import '../../../shared/route_steps.dart';
+import '../../../shared/route_text.dart';
 import '../../../shared/train_label.dart';
 
 /// The next departures: the first one large, then the rest, each with its line and
-/// destination. [connections] holds the train to take at the change station [transferAt].
+/// destination. [connections] holds the trains to take at each change of [route].
 ///
-/// With a change, the first train shows the whole trip as steps joined by a line:
-/// the train, the change station, the train to take there. The later trains show
-/// their connection on a second line.
+/// With a change or a walk, the first train shows the whole trip as steps joined by a
+/// line: a walk to the first station, the train, each change and the train to take
+/// there, a walk at the end. The later trains show their connections below them.
 class Departures extends StatelessWidget {
   const Departures({
     super.key,
     required this.next,
     required this.now,
     this.connections = const {},
-    this.transferAt,
+    this.route,
   });
 
   final List<Departure> next;
   final DateTime now;
-  final Map<Departure, Departure> connections;
-  final String? transferAt;
+  final Map<Departure, List<Departure>> connections;
+
+  /// The changes and walks of the trip. Null or direct: one train, no steps.
+  final TripRoute? route;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final first = next.first;
     final later = next.skip(1);
-    final firstConnection = connections[first];
-    final change = transferAt != null || connections.isNotEmpty;
+    final trip = route ?? const TripRoute();
+    final change = !trip.isDirect || connections.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,7 +66,7 @@ class Departures extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (change)
-          _TransferSteps(train: first, station: transferAt, connection: firstConnection)
+          RouteSteps(train: first, route: trip, connections: connections[first] ?? const [])
         else
           TrainLabel(train: first),
         if (later.isNotEmpty) ...[
@@ -70,7 +75,13 @@ class Departures extends StatelessWidget {
           for (final (i, train) in later.indexed)
             Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : (change ? 10 : 6)),
-              child: _LaterRow(train: train, connection: connections[train], now: now, first: first.at),
+              child: _LaterRow(
+                train: train,
+                connections: connections[train] ?? const [],
+                route: trip,
+                now: now,
+                first: first.at,
+              ),
             ),
         ],
       ],
@@ -78,124 +89,27 @@ class Departures extends StatelessWidget {
   }
 }
 
-/// The trip of the first train, like a small route map: the train, the change
-/// station and the train to take there, joined by a vertical line.
-class _TransferSteps extends StatelessWidget {
-  const _TransferSteps({required this.train, required this.station, required this.connection});
-
-  final Departure train;
-
-  /// Name of the change station. Null when the timetable does not give it.
-  final String? station;
-
-  /// The train at the change station. Null when it is not known.
-  final Departure? connection;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final second = connection;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _Step(node: _Dot(color: t.text), below: true, child: TrainLabel(train: train)),
-        _Step(
-          node: Icon(transferIcon, size: 16, color: t.muted),
-          above: true,
-          below: second != null,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                const TextSpan(text: 'Transbordo'),
-                if (station != null) ...[
-                  const TextSpan(text: ' en '),
-                  TextSpan(text: station, style: TextStyle(fontWeight: FontWeight.w600, color: t.text)),
-                ],
-              ],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13, color: t.muted),
-          ),
-        ),
-        if (second != null)
-          _Step(
-            node: _Dot(color: t.text),
-            above: true,
-            child: ConnectionLabel(connection: second, showIcon: false),
-          ),
-      ],
-    );
-  }
-}
-
-/// One row of [_TransferSteps]: a node on the line, then its text.
-class _Step extends StatelessWidget {
-  const _Step({required this.node, required this.child, this.above = false, this.below = false});
-
-  final Widget node;
-  final Widget child;
-
-  /// Draw the line above or below the node.
-  final bool above;
-  final bool below;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    Widget rail(bool visible) => Expanded(
-          child: Center(child: Container(width: 2, color: visible ? t.faint : Colors.transparent)),
-        );
-
-    // Rows touch, so the line runs on from one node to the next.
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(width: 16, child: Column(children: [rail(above), node, rail(below)])),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Align(alignment: Alignment.centerLeft, child: child),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-  }
-}
-
-/// A later train: time and label, and under the label the train to take at the
-/// change station, if there is one.
+/// A later train: time and label, and under the label the train to take at each
+/// change, if there is one.
 class _LaterRow extends StatelessWidget {
-  const _LaterRow({required this.train, required this.connection, required this.now, required this.first});
+  const _LaterRow({
+    required this.train,
+    required this.connections,
+    required this.route,
+    required this.now,
+    required this.first,
+  });
 
   final Departure train;
-  final Departure? connection;
+  final List<Departure> connections;
+  final TripRoute route;
   final DateTime now;
   final DateTime first;
 
   @override
   Widget build(BuildContext context) {
     final time = _LaterTime(time: train.at, now: now, first: first);
-    final second = connection;
-    if (second == null) {
+    if (connections.isEmpty) {
       return Row(
         children: [
           time,
@@ -215,8 +129,13 @@ class _LaterRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TrainLabel(train: train),
-              const SizedBox(height: 3),
-              ConnectionLabel(connection: second),
+              for (final (i, next) in connections.indexed) ...[
+                const SizedBox(height: 3),
+                ConnectionLabel(
+                  connection: next,
+                  icon: i < route.changes.length ? changeIcon(route.changes[i]) : transferIcon,
+                ),
+              ],
             ],
           ),
         ),

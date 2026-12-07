@@ -14,7 +14,7 @@ class ShellView extends GetView<ShellController> {
   Widget build(BuildContext context) {
     final incidents = Get.find<IncidentsController>();
     return Obx(() {
-      final count = incidents.items.length;
+      final count = incidents.unseen.value;
       return Scaffold(
         // All tabs stay alive, so switching keeps their state and data.
         body: IndexedStack(

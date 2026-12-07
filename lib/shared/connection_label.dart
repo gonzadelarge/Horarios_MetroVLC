@@ -17,6 +17,7 @@ class ConnectionLabel extends StatelessWidget {
     this.maxLines = 1,
     this.fontSize = 13,
     this.showIcon = true,
+    this.icon = transferIcon,
   });
 
   /// The train at the change station.
@@ -26,6 +27,9 @@ class ConnectionLabel extends StatelessWidget {
 
   /// False where the change icon is already drawn beside the label.
   final bool showIcon;
+
+  /// [transferIcon], or the walk icon after a change on foot.
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +43,7 @@ class ConnectionLabel extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: Icon(transferIcon, size: fontSize + 3, color: t.muted),
+                child: Icon(icon, size: fontSize + 3, color: t.muted),
               ),
             ),
           TextSpan(text: formatTime(connection.at), style: strong.copyWith(fontFeatures: tabular)),

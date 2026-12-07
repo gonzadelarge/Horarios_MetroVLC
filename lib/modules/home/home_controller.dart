@@ -117,16 +117,16 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     return nextDepartures([s.today, s.tomorrow], now.value, count: count);
   }
 
-  /// The train to take at the change station, for trips with a change of line.
-  Map<Departure, Departure> connectionsOf(TripDirection d, List<Departure> departures) {
+  /// The trains to take at each change, for trips with more than one train.
+  Map<Departure, List<Departure>> connectionsOf(TripDirection d, List<Departure> departures) {
     final s = stateOf(d);
     return findConnections(departures, [s.today, s.tomorrow]);
   }
 
-  /// Name of the change station, if the trip has one.
-  String? transferAtOf(TripDirection d) {
+  /// The changes and walks of the trip. Null before any timetable is loaded.
+  TripRoute? routeOf(TripDirection d) {
     final s = stateOf(d);
-    return (s.today?.connection ?? s.tomorrow?.connection)?.stationName;
+    return (s.today ?? s.tomorrow)?.tripRoute;
   }
 
   /// Fresh cache entries are not downloaded again unless [force] is true.

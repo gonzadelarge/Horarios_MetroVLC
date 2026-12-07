@@ -18,8 +18,11 @@ class DayViewController extends GetxController {
   DayViewController(TripDirection initial, this._timetables, this._favorites, this._clock)
       : direction = initial.obs;
 
-  /// Fixed row height, so the list can jump straight to the next train.
+  /// Height of a closed row, so the list can jump straight to the next train.
   static const rowExtent = 60.0;
+
+  /// Height of one step of an open row's trip.
+  static const stepExtent = 24.0;
 
   /// How far ahead the date picker goes.
   static const maxDaysAhead = 60;
@@ -30,6 +33,14 @@ class DayViewController extends GetxController {
 
   final Rx<TripDirection> direction;
   late final Rx<DateTime> date;
+
+  /// The route asked for. Only [DayTimetable.otherRoute] makes the choice visible.
+  final route = RouteChoice.fastest.obs;
+
+  /// Rows opened to show every change of their trip, by index. Closed on every load.
+  final open = <int>{}.obs;
+
+  void toggleOpen(int index) => open.contains(index) ? open.remove(index) : open.add(index);
   final timetable = Rxn<DayTimetable>();
 
   /// The day after [date]: a late first train can connect after midnight.
@@ -59,8 +70,8 @@ class DayViewController extends GetxController {
     return departures.indexWhere((d) => !d.at.isBefore(from));
   }
 
-  /// The train to take at the change station for each departure.
-  Map<Departure, Departure> get connections {
+  /// The trains to take at each change, for each departure.
+  Map<Departure, List<Departure>> get connections {
     final departures = timetable.value?.departures ?? const <Departure>[];
     return findConnections(departures, [timetable.value, nextDay.value]);
   }
@@ -94,6 +105,12 @@ class DayViewController extends GetxController {
     load();
   }
 
+  void selectRoute(RouteChoice choice) {
+    if (choice == route.value) return;
+    route.value = choice;
+    load();
+  }
+
   void swap() {
     direction.value = direction.value.reversed;
     load();
@@ -116,9 +133,11 @@ class DayViewController extends GetxController {
     final request = ++_requestId;
     final d = direction.value;
     final day = date.value;
+    final choice = route.value;
     final following = DateTime(day.year, day.month, day.day + 1);
-    timetable.value = _timetables.cached(d.originId, d.destinationId, day);
-    nextDay.value = _timetables.cached(d.originId, d.destinationId, following);
+    open.clear();
+    timetable.value = _timetables.cached(d.originId, d.destinationId, day, route: choice);
+    nextDay.value = _timetables.cached(d.originId, d.destinationId, following, route: choice);
     final hadCache = timetable.value != null;
     failed.value = false;
     notice.value = null;
@@ -126,13 +145,13 @@ class DayViewController extends GetxController {
     if (hadCache && !force) _scrollToNext();
 
     try {
-      final result = await _timetables.get(d.originId, d.destinationId, day, force: force);
+      final result = await _timetables.get(d.originId, d.destinationId, day, route: choice, force: force);
       if (request != _requestId) return;
       timetable.value = result;
       // Do not move the list again if the user is already looking at it.
       if (!hadCache) _scrollToNext();
-      if (result.connection != null) {
-        final next = await _timetables.get(d.originId, d.destinationId, following, force: force);
+      if (result.connections.isNotEmpty) {
+        final next = await _timetables.get(d.originId, d.destinationId, following, route: choice, force: force);
         if (request == _requestId) nextDay.value = next;
       }
     } catch (e) {

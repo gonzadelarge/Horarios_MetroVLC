@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -5,6 +7,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../data/models/station.dart';
 import '../../../data/services/nearby_stations.dart';
+import '../../../shared/pick_station.dart';
 import '../go_to_controller.dart';
 import '../home_controller.dart';
 import 'departures.dart';
@@ -22,6 +25,8 @@ class GoToButtons extends GetView<GoToController> {
       child: Obx(() {
         final searching = controller.searchingFor.value;
         final homeId = controller.homeStation?.id;
+        final searchingFavorite = searching != null && controller.favorites.any((s) => s.id == searching);
+        final searchingOther = searching != null && searching != homeId && !searchingFavorite;
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -36,10 +41,27 @@ class GoToButtons extends GetView<GoToController> {
                 const SizedBox(height: 8),
               ],
               if (controller.canAddFavorite) ...[
-                _AddFavoritePill(onTap: controller.addFavorite),
+                _ActionPill(icon: Icons.add_rounded, label: 'Añadir estación', onTap: controller.addFavorite),
                 const SizedBox(height: 8),
               ],
             ],
+            // "Ir a una parada": the same size and shape as "Llévame a casa", in the
+            // quiet colours of the star button.
+            FloatingActionButton(
+              heroTag: 'go_to',
+              tooltip: 'Ir a una parada',
+              onPressed: () => _goToAny(context),
+              backgroundColor: t.surface,
+              foregroundColor: t.text,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: t.border),
+              ),
+              child: searchingOther
+                  ? _Spinner(color: t.text)
+                  : Transform.rotate(angle: pi / 4, child: const Icon(Icons.navigation_rounded)),
+            ),
+            const SizedBox(height: 10),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -50,22 +72,27 @@ class GoToButtons extends GetView<GoToController> {
                   backgroundColor: t.surface,
                   foregroundColor: t.text,
                   shape: CircleBorder(side: BorderSide(color: t.border)),
-                  child: searching != null && searching != homeId
+                  child: searchingFavorite
                       ? _Spinner(color: t.text)
                       : Icon(controller.favoritesOpen.value ? Icons.close_rounded : Icons.star_rounded),
                 ),
                 const SizedBox(width: 10),
+                // The FAB's own tooltip would take the long press: a tooltip that never opens
+                // keeps the name for screen readers and lets the long press change casa.
                 GestureDetector(
                   onLongPress: controller.changeHome,
-                  child: FloatingActionButton(
-                    heroTag: 'home',
-                    tooltip: 'Llévame a casa',
-                    onPressed: () => _goHome(context),
-                    backgroundColor: t.accent,
-                    foregroundColor: t.onAccent,
-                    child: searching != null && searching == homeId
-                        ? _Spinner(color: t.onAccent)
-                        : const Icon(Icons.home_rounded),
+                  child: Tooltip(
+                    message: 'Llévame a casa',
+                    triggerMode: TooltipTriggerMode.manual,
+                    child: FloatingActionButton(
+                      heroTag: 'home',
+                      onPressed: () => _goHome(context),
+                      backgroundColor: t.accent,
+                      foregroundColor: t.onAccent,
+                      child: searching != null && searching == homeId
+                          ? _Spinner(color: t.onAccent)
+                          : const Icon(Icons.home_rounded),
+                    ),
                   ),
                 ),
               ],
@@ -94,9 +121,24 @@ class GoToButtons extends GetView<GoToController> {
     await _showTrains(context, origins.first.station, station);
   }
 
+  /// Any station, picked from the list, from the station nearest to the user.
+  Future<void> _goToAny(BuildContext context) async {
+    controller.favoritesOpen.value = false;
+    final station = await pickStation(title: '¿A qué parada vas?', subtitle: 'Desde la parada más cercana a ti');
+    if (station == null || !context.mounted) return;
+    await _goToFavorite(context, station);
+  }
+
   Future<void> _showTrains(BuildContext context, Station origin, Station destination) {
     controller.load(origin, destination);
-    return showModalBottomSheet<void>(context: context, builder: (_) => const _TrainsSheet());
+    // A trip with three or four trains is taller than the default sheet (9/16 of the
+    // screen): let it grow, and scroll beyond 85 %.
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+      builder: (_) => const _TrainsSheet(),
+    );
   }
 
   Future<NearbyStation?> _chooseOrigin(BuildContext context, List<NearbyStation> origins) {
@@ -112,8 +154,10 @@ class GoToButtons extends GetView<GoToController> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                child: Text('¿Desde qué parada sales?',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.text)),
+                child: Text(
+                  '¿Desde qué parada sales?',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.text),
+                ),
               ),
               for (final origin in origins)
                 ListTile(
@@ -182,9 +226,12 @@ class _FavoritePill extends StatelessWidget {
   }
 }
 
-class _AddFavoritePill extends StatelessWidget {
-  const _AddFavoritePill({required this.onTap});
+/// A pill with an icon and a muted label: "Añadir estación", "Ir a otra parada".
+class _ActionPill extends StatelessWidget {
+  const _ActionPill({required this.icon, required this.label, required this.onTap});
 
+  final IconData icon;
+  final String label;
   final VoidCallback onTap;
 
   @override
@@ -196,11 +243,11 @@ class _AddFavoritePill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.add_rounded, size: 18, color: t.muted),
+          Icon(icon, size: 18, color: t.muted),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              'Añadir estación',
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 15, color: t.muted),
@@ -258,55 +305,59 @@ class _TrainsSheet extends GetView<GoToController> {
             Get.toNamed(Routes.dayView, arguments: d);
           }
 
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('${d.originName}  →  ${d.destinationName}',
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.text)),
-                  ),
-                  IconButton(
-                    onPressed: controller.changeOrigin,
-                    tooltip: 'Cambiar origen',
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.edit_location_alt_outlined, size: 20, color: t.muted),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              if (next.isNotEmpty) ...[
-                InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: openDay,
-                  child: Departures(
-                    next: next,
-                    now: now,
-                    connections: controller.connections(next),
-                    transferAt: controller.transferAt,
-                  ),
-                ),
-              ] else
-                _status(t),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  if (controller.goingHome)
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        controller.changeHome();
-                      },
-                      style: TextButton.styleFrom(foregroundColor: t.muted, padding: EdgeInsets.zero),
-                      child: const Text('Cambiar casa'),
+          return SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${d.originName}  →  ${d.destinationName}',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.text),
+                      ),
                     ),
-                  const Spacer(),
-                  if (next.isNotEmpty) TextButton(onPressed: openDay, child: const Text('Ver todo el horario')),
-                ],
-              ),
-            ],
+                    IconButton(
+                      onPressed: controller.changeOrigin,
+                      tooltip: 'Cambiar origen',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(Icons.edit_location_alt_outlined, size: 20, color: t.muted),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (next.isNotEmpty) ...[
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: openDay,
+                    child: Departures(
+                      next: next,
+                      now: now,
+                      connections: controller.connections(next),
+                      route: controller.route,
+                    ),
+                  ),
+                ] else
+                  _status(t),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    if (controller.goingHome)
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          controller.changeHome();
+                        },
+                        style: TextButton.styleFrom(foregroundColor: t.muted, padding: EdgeInsets.zero),
+                        child: const Text('Cambiar casa'),
+                      ),
+                    const Spacer(),
+                    if (next.isNotEmpty) TextButton(onPressed: openDay, child: const Text('Ver todo el horario')),
+                  ],
+                ),
+              ],
+            ),
           );
         }),
       ),

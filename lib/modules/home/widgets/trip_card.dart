@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../data/models/day_timetable.dart';
 import '../../../data/models/favorite_trip.dart';
 import '../../../data/models/departure.dart';
 import '../home_controller.dart';
@@ -15,7 +16,7 @@ class TripCard extends StatelessWidget {
     required this.state,
     required this.next,
     this.connections = const {},
-    this.transferAt,
+    this.route,
     required this.now,
     required this.onTap,
     required this.onLongPress,
@@ -29,8 +30,8 @@ class TripCard extends StatelessWidget {
   final String? highlight;
   final DirectionState state;
   final List<Departure> next;
-  final Map<Departure, Departure> connections;
-  final String? transferAt;
+  final Map<Departure, List<Departure>> connections;
+  final TripRoute? route;
   final DateTime now;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
@@ -73,7 +74,7 @@ class TripCard extends StatelessWidget {
         next: next,
         now: now,
         connections: connections,
-        transferAt: transferAt,
+        route: route,
       );
     }
     if (state.loading && !state.hasData) {

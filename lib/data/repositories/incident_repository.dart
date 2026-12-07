@@ -8,6 +8,7 @@ class IncidentRepository {
   IncidentRepository(this._api, this._store, this._clock);
 
   static const _key = 'incidents';
+  static const _seenKey = 'incidents_seen';
 
   final MetroApi _api;
   final LocalStore _store;
@@ -27,6 +28,13 @@ class IncidentRepository {
       fetchedAt: DateTime.parse(entry['fetchedAt'] as String),
     );
   }
+
+  /// Notices the user has had on screen in Incidencias ([Incident.seenKey]).
+  Set<String> seen() => ((_store.read<List>(_seenKey)) ?? const []).cast<String>().toSet();
+
+  /// Keeps [items] as the seen ones. Notices no longer listed are forgotten.
+  Future<void> markSeen(Iterable<Incident> items) =>
+      _store.write(_seenKey, items.map((i) => i.seenKey).toSet().toList());
 
   /// Always downloads. Throws [MetroApiException] when the API cannot be reached.
   Future<IncidentsAnswer> fetch() async {

@@ -4,7 +4,7 @@ import '../api/metro_api.dart';
 import '../models/day_timetable.dart';
 import '../storage/local_store.dart';
 
-/// Timetables come from the API, kept in this cache.
+/// Timetables come from the API, kept in this cache, one entry per pair, route and date.
 /// Callers keep the cached copy on screen when [get] throws.
 class TimetableRepository {
   TimetableRepository(this._api, this._store, this._clock);
@@ -16,11 +16,12 @@ class TimetableRepository {
   final LocalStore _store;
   final Clock _clock;
 
-  String _key(int originId, int destinationId, DateTime date) =>
-      '$_prefix$originId:$destinationId:${formatDateKey(date)}';
+  /// `tt:<origin>:<destination>:<route>:<yyyymmdd>`. The date stays last for [prunePastDays].
+  String _key(int originId, int destinationId, DateTime date, RouteChoice route) =>
+      '$_prefix$originId:$destinationId:${route.name}:${formatDateKey(date)}';
 
-  DayTimetable? cached(int originId, int destinationId, DateTime date) {
-    final json = _store.read<Map<String, dynamic>>(_key(originId, destinationId, date));
+  DayTimetable? cached(int originId, int destinationId, DateTime date, {RouteChoice route = RouteChoice.fastest}) {
+    final json = _store.read<Map<String, dynamic>>(_key(originId, destinationId, date, route));
     return json == null ? null : DayTimetable.fromJson(json);
   }
 
@@ -29,12 +30,18 @@ class TimetableRepository {
   /// Throws [MetroApiException]. With [MetroApiException.isNoTimetable] the API
   /// has no timetable for the pair or the date (`no_route`, `date_not_covered`); any other
   /// error means it could not be reached. Callers keep showing [cached] in both cases.
-  Future<DayTimetable> get(int originId, int destinationId, DateTime date, {bool force = false}) async {
-    final old = cached(originId, destinationId, date);
+  Future<DayTimetable> get(
+    int originId,
+    int destinationId,
+    DateTime date, {
+    RouteChoice route = RouteChoice.fastest,
+    bool force = false,
+  }) async {
+    final old = cached(originId, destinationId, date, route: route);
     if (!force && old != null && old.complete && _clock.now().difference(old.fetchedAt) < maxAge) return old;
 
-    final fresh = await _api.fetchTimetable(originId, destinationId, date);
-    await _store.write(_key(originId, destinationId, date), fresh.toJson());
+    final fresh = await _api.fetchTimetable(originId, destinationId, date, route: route);
+    await _store.write(_key(originId, destinationId, date, route), fresh.toJson());
     return fresh;
   }
 
@@ -48,10 +55,14 @@ class TimetableRepository {
     return newest;
   }
 
-  /// Deletes cached days before today.
+  /// Deletes cached days before today, and entries in the key format without a route.
   Future<void> prunePastDays() async {
     final todayKey = formatDateKey(_clock.today());
-    final stale = _store.keys.where((k) => k.startsWith(_prefix) && k.split(':').last.compareTo(todayKey) < 0);
+    final stale = _store.keys.where((k) {
+      if (!k.startsWith(_prefix)) return false;
+      final parts = k.split(':');
+      return parts.length != 5 || parts.last.compareTo(todayKey) < 0;
+    });
     for (final key in stale.toList()) {
       await _store.remove(key);
     }

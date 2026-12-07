@@ -21,6 +21,9 @@ class Incident {
   /// The notice's own link, "" when it has none.
   final String url;
 
+  /// Tells one notice from another, to know which ones the user has seen.
+  String get seenKey => '$category|$title';
+
   /// "Incidencia", "Servicio especial". Unknown categories are written out as they come.
   String get categoryLabel {
     final known = _categories[category];

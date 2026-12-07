@@ -33,7 +33,6 @@ class GoToController extends GetxController {
   );
 
   static const preciseFixTimeout = Duration(seconds: 10);
-  static const lastKnownMaxAge = Duration(minutes: 2);
   static const _precisePromptKey = 'precise_prompt';
 
   final HomeStationRepository _home;
@@ -72,14 +71,12 @@ class GoToController extends GetxController {
 
   List<Departure> next(DateTime now) => nextDepartures([today.value, tomorrow.value], now);
 
-  /// The train to take at the change station, for trips with a change of line.
-  Map<Departure, Departure> connections(List<Departure> departures) =>
+  /// The trains to take at each change, for trips with more than one train.
+  Map<Departure, List<Departure>> connections(List<Departure> departures) =>
       findConnections(departures, [today.value, tomorrow.value]);
 
-  ConnectionLeg? get _change => today.value?.connection ?? tomorrow.value?.connection;
-
-  /// Name of the change station, if the trip has one.
-  String? get transferAt => _change?.stationName;
+  /// The changes and walks of the trip. Null before any timetable is loaded.
+  TripRoute? get route => (today.value ?? tomorrow.value)?.tripRoute;
 
   Future<void> changeHome() async {
     final station = await pickStation(title: '¿Cuál es tu parada de casa?', subtitle: 'La usará "Llévame a casa"');
@@ -210,8 +207,7 @@ class GoToController extends GetxController {
       await _store.write(_precisePromptKey, true);
       await _location.upgradeToPrecise();
     }
-    final here = await _location.current(timeout: preciseFixTimeout, precise: true) ??
-        await _location.lastKnown(maxAge: lastKnownMaxAge);
+    final here = await quickPosition(_location, timeout: preciseFixTimeout);
     if (here == null) showMessage('No se pudo obtener tu ubicación');
     return here;
   }

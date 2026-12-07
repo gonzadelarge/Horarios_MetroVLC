@@ -42,7 +42,7 @@ class HomeView extends GetView<HomeController> {
                 else
                   SliverPadding(
                     // Bottom space so the floating button does not cover the last card.
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 162),
                     sliver: SliverList.separated(
                       itemCount: trips.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 28),
@@ -106,7 +106,7 @@ class _TripGroup extends GetView<HomeController> {
             state: controller.stateOf(d),
             next: controller.nextOf(d),
             connections: controller.connectionsOf(d, controller.nextOf(d)),
-            transferAt: controller.transferAtOf(d),
+            route: controller.routeOf(d),
             now: now,
             onTap: () => controller.openDay(d),
             onLongPress: () => _confirmDelete(context),

@@ -74,12 +74,19 @@ class MetroApi {
     }
   }
 
-  /// [originId] and [destinationId] are [Station.id] (GTFS ids).
-  Future<DayTimetable> fetchTimetable(int originId, int destinationId, DateTime date) async {
+  /// [originId] and [destinationId] are [Station.id] (GTFS ids). [route] is sent only when
+  /// it is not the API's default ([RouteChoice.fastest]).
+  Future<DayTimetable> fetchTimetable(
+    int originId,
+    int destinationId,
+    DateTime date, {
+    RouteChoice route = RouteChoice.fastest,
+  }) async {
     final body = await _get('/v2/timetable', {
       'from': '$originId',
       'to': '$destinationId',
       'date': _isoDate(date),
+      if (route != RouteChoice.fastest) 'route': route.name,
     });
     try {
       final json = body as Map<String, dynamic>;

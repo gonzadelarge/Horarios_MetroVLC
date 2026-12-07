@@ -1,5 +1,6 @@
 import 'package:horarios_metro_vlc/core/clock.dart';
 import 'package:horarios_metro_vlc/data/api/metro_api.dart';
+import 'package:horarios_metro_vlc/data/models/day_timetable.dart';
 import 'package:horarios_metro_vlc/data/models/favorite_trip.dart';
 import 'package:horarios_metro_vlc/data/repositories/favorites_repository.dart';
 import 'package:horarios_metro_vlc/data/repositories/incident_repository.dart';
@@ -97,6 +98,34 @@ void main() {
       expect(t.connection!.stationId, 25);
       expect(t.connection!.rideMinutes, 8);
       expect(t.complete, isTrue);
+    });
+
+    test('asks the fewest route only when chosen, and caches each route apart', () async {
+      fakeApi
+        ..timetableFile = 'timetable_benimaclet_cid_fastest.json'
+        ..fewestFile = 'timetable_benimaclet_cid_fewest.json';
+      final repo = TimetableRepository(api(), store, clock);
+      final fastest = await repo.get(105, 73, day);
+      final fewest = await repo.get(105, 73, day, route: RouteChoice.fewest);
+
+      expect(fakeApi.requests.first.url.queryParameters.containsKey('route'), isFalse);
+      expect(fakeApi.requests.last.url.queryParameters['route'], 'fewest');
+      expect(fastest.legs, 3);
+      expect(fewest.legs, 2);
+      expect(repo.cached(105, 73, day)!.legs, 3);
+      expect(repo.cached(105, 73, day, route: RouteChoice.fewest)!.legs, 2);
+
+      await repo.get(105, 73, day, route: RouteChoice.fewest);
+      expect(fakeApi.requests, hasLength(2));
+    });
+
+    test('drops entries in the key format without a route', () async {
+      final repo = TimetableRepository(api(), store, clock);
+      await store.write('tt:120:70:20261126', {'old': true});
+      await repo.get(120, 70, day);
+      await repo.prunePastDays();
+
+      expect(store.keys.where((k) => k.startsWith('tt:')), ['tt:120:70:fastest:20261126']);
     });
 
     test('knows the newest feed date of its cache', () async {

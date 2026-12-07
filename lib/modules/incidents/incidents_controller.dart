@@ -28,6 +28,18 @@ class IncidentsController extends GetxController with WidgetsBindingObserver {
   /// The last download failed. Old data, if any, is still shown.
   final offline = false.obs;
 
+  /// Notices not yet seen in Incidencias: the badge on the bottom bar. Opening the tab
+  /// clears it; new notices bring it back.
+  final unseen = 0.obs;
+
+  /// The Incidencias tab is on screen.
+  bool _visible = false;
+
+  void setVisible(bool visible) {
+    _visible = visible;
+    if (visible) _markSeen();
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -78,5 +90,16 @@ class IncidentsController extends GetxController with WidgetsBindingObserver {
   void _show(IncidentsAnswer answer) {
     items.assignAll(answer.items);
     sourceOk.value = answer.ok;
+    if (_visible) {
+      _markSeen();
+    } else {
+      final seen = _incidents.seen();
+      unseen.value = items.where((i) => !seen.contains(i.seenKey)).length;
+    }
+  }
+
+  void _markSeen() {
+    unseen.value = 0;
+    _incidents.markSeen(items);
   }
 }

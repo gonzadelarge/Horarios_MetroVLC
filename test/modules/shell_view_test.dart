@@ -211,6 +211,24 @@ void main() {
     expect(find.text('Fuente: metrovalencia.es'), findsOneWidget);
   });
 
+  testWidgets('the incidents badge goes once the notices are seen, and comes back for new ones', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('3'), findsOneWidget);
+
+    await tester.tap(find.text('Incidencias'));
+    await tester.pumpAndSettle();
+    expect(find.text('3'), findsNothing);
+    await tester.tap(find.text('Inicio'));
+    await tester.pumpAndSettle();
+    expect(find.text('3'), findsNothing);
+
+    // A new notice on the next download: the badge counts only that one.
+    fakeApi.extraIncident = 'Nuevo aviso de prueba';
+    await Get.find<IncidentsController>().load();
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsOneWidget);
+  });
+
   testWidgets('"Acerca de" shows the source notes and the feed date', (tester) async {
     await pumpApp(tester, trips: [trip]);
     await tester.pumpAndSettle();
@@ -225,6 +243,16 @@ void main() {
   });
 
   group('go home', () {
+    testWidgets('a long press on casa changes the home station', (tester) async {
+      await pumpApp(tester, location: FakeLocation(LocationAccess.granted, nearArago), home: colon);
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.byIcon(Icons.home_rounded));
+      await tester.pumpAndSettle();
+
+      expect(find.text('¿Cuál es tu parada de casa?'), findsOneWidget);
+    });
+
     testWidgets('one nearby station goes straight to the next trains', (tester) async {
       final location = FakeLocation(LocationAccess.granted, nearArago);
       await pumpApp(tester, location: location, home: colon);
@@ -233,7 +261,8 @@ void main() {
       await tester.tap(find.byTooltip('Llévame a casa'));
       await tester.pumpAndSettle();
 
-      expect(location.preciseAsked, isTrue);
+      // The fake has a recent position, so no new fix is needed.
+      expect(location.preciseAsked, isFalse);
       expect(location.upgradeCalls, 1);
       expect(find.text('Aragó  →  Colón'), findsOneWidget);
       expect(find.text('Ver todo el horario'), findsOneWidget);
@@ -306,6 +335,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the day view switches between the fastest route and fewer changes', (tester) async {
+    await pumpApp(tester, timetableFile: 'timetable_benimaclet_cid_fastest.json');
+    fakeApi.fewestFile = 'timetable_benimaclet_cid_fewest.json';
+    await tester.pumpAndSettle();
+
+    Get.toNamed(
+      Routes.dayView,
+      arguments: const TripDirection(
+        originId: 105,
+        originName: 'Benimaclet',
+        destinationId: 73,
+        destinationName: 'Av. del Cid',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Más rápida · Trayecto 20 min'), findsOneWidget);
+    expect(find.text('Transbordo en Empalme', findRichText: true), findsOneWidget);
+    expect(find.text('Transbordo en Àngel Guimerà', findRichText: true), findsOneWidget);
+    expect(fakeApi.requests.where((r) => r.url.queryParameters['route'] == 'fewest'), isEmpty);
+
+    // A row opens into the whole trip: the station of each change, the train there.
+    final firstRow = find.byIcon(Icons.expand_more_rounded).first;
+    await tester.tap(firstRow);
+    await tester.pumpAndSettle();
+    expect(find.text('Transbordo en Empalme', findRichText: true), findsNWidgets(2));
+    expect(find.text('Transbordo en Àngel Guimerà', findRichText: true), findsNWidgets(2));
+    expect(find.byIcon(Icons.expand_less_rounded), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('Elegir ruta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Menos transbordos'));
+    await tester.pumpAndSettle();
+
+    expect(fakeApi.requests.where((r) => r.url.queryParameters['route'] == 'fewest'), isNotEmpty);
+    expect(find.text('Transbordo en Benimaclet', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Menos transbordos · Trayecto 43 min'), findsOneWidget);
+    expect(find.byIcon(Icons.expand_less_rounded), findsNothing);
+    expect(find.text('Transbordo en Empalme', findRichText: true), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the day view says where the times are after a walk at the start', (tester) async {
+    await pumpApp(tester, timetableFile: 'timetable_alacant_colon.json');
+    await tester.pumpAndSettle();
+
+    Get.toNamed(
+      Routes.dayView,
+      arguments: const TripDirection(originId: 190, originName: 'Alacant', destinationId: 70, destinationName: 'Colón'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Ve a pie hasta Xàtiva, 5 min', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Las horas son de salida desde allí', findRichText: true), findsOneWidget);
+    // Same answer for both routes: no switch.
+    expect(find.byTooltip('Elegir ruta'), findsNothing);
+    expect(find.textContaining('Más rápida'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   group('favourite stations', () {
     Future<void> openFavorites(WidgetTester tester) async {
       await tester.pumpAndSettle();
@@ -326,6 +416,39 @@ void main() {
 
       expect(find.text('Aragó  →  Benimaclet'), findsOneWidget);
       expect(find.text('Cambiar casa'), findsNothing);
+    });
+
+    testWidgets('any station can be picked and is reached from the nearest one', (tester) async {
+      await pumpApp(tester, location: FakeLocation(LocationAccess.granted, nearArago));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Ir a una parada'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿A qué parada vas?'), findsOneWidget);
+      await pickInPicker(tester, 'Colón');
+
+      expect(find.text('Aragó  →  Colón'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a four-train trip fits in the sheet of a small phone', (tester) async {
+      // The test font is about twice as wide as a real one: 400 px is a narrow phone.
+      tester.view.physicalSize = const Size(400, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(
+        tester,
+        location: FakeLocation(LocationAccess.granted, nearArago),
+        favoriteStations: [benimaclet],
+        timetableFile: 'timetable_terramelar_oceanografic.json',
+      );
+      await openFavorites(tester);
+      await tester.tap(find.text('Benimaclet'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Aragó  →  Benimaclet'), findsOneWidget);
+      expect(find.text('Baja en Xàtiva y ve a pie a Alacant, 5 min', findRichText: true), findsOneWidget);
     });
 
     testWidgets('the small button changes the origin in the open card', (tester) async {

@@ -59,6 +59,90 @@ void main() {
     }
   });
 
+  // Real answers of /v2/timetable for Wednesday 2026-12-09 (feed of 2026-12-01).
+  DayTimetable parseDec(String file) {
+    final json = jsonDecode(fixture(file)) as Map<String, dynamic>;
+    return DayTimetable.fromJson({...json, 'date': '20261209', 'fetchedAt': fetchedAt.toIso8601String()});
+  }
+
+  test('reads every change of a three-train trip and the other route', () {
+    final fastest = parseDec('timetable_benimaclet_cid_fastest.json');
+    expect(fastest.legs, 3);
+    expect(fastest.connections.map((c) => c.stationName), ['Empalme', 'Àngel Guimerà']);
+    expect(fastest.connections.map((c) => c.rideMinutes), [3, 8]);
+    expect(fastest.connection!.stationName, 'Empalme');
+    expect(fastest.route, RouteChoice.fastest);
+    expect(fastest.otherRoute, isTrue);
+    expect(fastest.complete, isTrue);
+
+    final fewest = parseDec('timetable_benimaclet_cid_fewest.json');
+    expect(fewest.legs, 2);
+    expect(fewest.connections.single.stationName, 'Benimaclet');
+    expect(fewest.route, RouteChoice.fewest);
+    expect(fewest.durationMinutes, greaterThan(fastest.durationMinutes!));
+  });
+
+  test('reads a walk at the start: the times are at the other station', () {
+    final t = parseDec('timetable_alacant_colon.json');
+    expect(t.legs, 1);
+    expect(t.connections, isEmpty);
+    expect(t.walkStart!.stationId, 71);
+    expect(t.walkStart!.stationName, 'Xàtiva');
+    expect(t.walkStart!.minutes, 5);
+    expect(t.walkEnd, isNull);
+    expect(t.tripRoute.isDirect, isFalse);
+    expect(t.otherRoute, isFalse);
+  });
+
+  test('reads four trains with a change on foot', () {
+    final t = parseDec('timetable_terramelar_oceanografic.json');
+    expect(t.legs, 4);
+    expect(t.connections, hasLength(3));
+    expect(t.connections.take(2).any((c) => c.isWalk), isFalse);
+    final walk = t.connections.last;
+    expect(walk.isWalk, isTrue);
+    expect(walk.walkFromId, 71);
+    expect(walk.walkFromName, 'Xàtiva');
+    expect(walk.stationName, 'Alacant');
+    expect(walk.walkMinutes, 5);
+    expect(t.complete, isTrue);
+  });
+
+  test('new answers survive a cache round trip', () {
+    for (final file in [
+      'timetable_benimaclet_cid_fewest.json',
+      'timetable_alacant_colon.json',
+      'timetable_terramelar_oceanografic.json',
+    ]) {
+      final original = parseDec(file);
+      final copy = DayTimetable.fromJson(jsonDecode(jsonEncode(original.toJson())) as Map<String, dynamic>);
+      expect(copy.legs, original.legs);
+      expect(copy.route, original.route);
+      expect(copy.otherRoute, original.otherRoute);
+      expect(copy.walkStart?.stationName, original.walkStart?.stationName);
+      expect(copy.walkStart?.minutes, original.walkStart?.minutes);
+      expect(copy.connections.map((c) => c.stationName), original.connections.map((c) => c.stationName));
+      expect(copy.connections.map((c) => c.walkFromName), original.connections.map((c) => c.walkFromName));
+      expect(copy.connections.map((c) => c.walkMinutes), original.connections.map((c) => c.walkMinutes));
+      for (final (i, c) in copy.connections.indexed) {
+        expect(c.departures, original.connections[i].departures);
+      }
+    }
+  });
+
+  test('an old cache entry with only the first of two changes is downloaded again', () {
+    final json = jsonDecode(fixture('timetable_benimaclet_cid_fastest.json')) as Map<String, dynamic>;
+    final first = (json['connections'] as List).first;
+    final old = DayTimetable.fromJson({
+      ...json..remove('connections'),
+      'connection': first,
+      'date': '20261209',
+      'fetchedAt': fetchedAt.toIso8601String(),
+    });
+    expect(old.connections, hasLength(1));
+    expect(old.complete, isFalse);
+  });
+
   DayTimetable day(List<Map<String, dynamic>> departures) => DayTimetable.fromJson({
         'originId': 1,
         'destinationId': 2,

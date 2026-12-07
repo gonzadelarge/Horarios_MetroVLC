@@ -9,7 +9,9 @@ class ShellController extends GetxController {
 
   void select(int index) {
     final next = ShellTab.values[index];
-    if (next == ShellTab.incidents) Get.find<IncidentsController>().refreshIfOld();
+    final incidents = Get.find<IncidentsController>();
+    if (next == ShellTab.incidents) incidents.refreshIfOld();
+    incidents.setVisible(next == ShellTab.incidents);
     tab.value = next;
   }
 }

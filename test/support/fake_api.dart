@@ -16,8 +16,14 @@ class FakeApi {
 
   String timetableFile;
 
+  /// Answer to `&route=fewest`; [timetableFile] when null.
+  String? fewestFile;
+
   /// When set, `/v2/timetable` answers 404 with this `error` code.
   String? timetableError;
+
+  /// When set, `/v2/incidents` lists one more notice with this title.
+  String? extraIncident;
 
   /// Any request fails as if offline.
   bool down = false;
@@ -29,12 +35,20 @@ class FakeApi {
     if (down) throw const SocketException('offline');
     final path = request.url.path;
     if (path == '/v2/stations') return _json(fixture('stations.json'));
-    if (path == '/v2/incidents') return _json(fixture('incidents.json'));
+    if (path == '/v2/incidents') {
+      final body = jsonDecode(fixture('incidents.json')) as Map<String, dynamic>;
+      final extra = extraIncident;
+      if (extra != null) {
+        (body['incidents'] as List).add({'category': 'incidencia', 'priority': false, 'title': extra, 'lines': [1], 'url': ''});
+      }
+      return _json(jsonEncode(body));
+    }
     if (path == '/v2/timetable') {
       final error = timetableError;
       if (error != null) return http.Response('{"error":"$error","message":"x"}', 404);
       final q = request.url.queryParameters;
-      final body = jsonDecode(fixture(timetableFile)) as Map<String, dynamic>
+      final file = q['route'] == 'fewest' ? (fewestFile ?? timetableFile) : timetableFile;
+      final body = jsonDecode(fixture(file)) as Map<String, dynamic>
         ..['originId'] = int.parse(q['from']!)
         ..['destinationId'] = int.parse(q['to']!)
         ..['date'] = q['date'];
