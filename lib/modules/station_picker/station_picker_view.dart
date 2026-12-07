@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../app/theme/app_theme.dart';
 import 'station_picker_controller.dart';
+import '../../l10n/l10n.dart';
 
 /// The picker is opened twice in a row (origin, then destination) and the
 /// first page is still closing when the second opens. So each page owns its
@@ -50,7 +51,7 @@ class _StationPickerViewState extends State<StationPickerView> {
               textInputAction: TextInputAction.search,
               onChanged: (v) => controller.query.value = v,
               decoration: InputDecoration(
-                hintText: 'Buscar estación',
+                hintText: l10n.searchStation,
                 prefixIcon: Icon(Icons.search_rounded, color: t.faint),
               ),
             ),
@@ -69,9 +70,9 @@ class _StationPickerViewState extends State<StationPickerView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('No se pudo cargar la lista de estaciones.', style: TextStyle(color: t.muted)),
+              Text(l10n.stationsFailed, style: TextStyle(color: t.muted)),
               const SizedBox(height: 8),
-              TextButton(onPressed: controller.load, child: const Text('Reintentar')),
+              TextButton(onPressed: controller.load, child: Text(l10n.retry)),
             ],
           ),
         );
@@ -81,7 +82,7 @@ class _StationPickerViewState extends State<StationPickerView> {
     if (results.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(24),
-        child: Text('Ninguna estación coincide.', style: TextStyle(color: t.muted)),
+        child: Text(l10n.noStationMatches, style: TextStyle(color: t.muted)),
       );
     }
     return ListView.builder(

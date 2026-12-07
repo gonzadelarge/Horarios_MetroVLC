@@ -11,6 +11,7 @@ import '../../../shared/pick_station.dart';
 import '../go_to_controller.dart';
 import '../home_controller.dart';
 import 'departures.dart';
+import '../../../l10n/l10n.dart';
 
 /// Floating buttons of Inicio: favourite stations and "Llévame a casa".
 /// Long press on the second one changes the station marked as casa.
@@ -41,7 +42,7 @@ class GoToButtons extends GetView<GoToController> {
                 const SizedBox(height: 8),
               ],
               if (controller.canAddFavorite) ...[
-                _ActionPill(icon: Icons.add_rounded, label: 'Añadir estación', onTap: controller.addFavorite),
+                _ActionPill(icon: Icons.add_rounded, label: l10n.addStation, onTap: controller.addFavorite),
                 const SizedBox(height: 8),
               ],
             ],
@@ -49,7 +50,7 @@ class GoToButtons extends GetView<GoToController> {
             // quiet colours of the star button.
             FloatingActionButton(
               heroTag: 'go_to',
-              tooltip: 'Ir a una parada',
+              tooltip: l10n.goToStop,
               onPressed: () => _goToAny(context),
               backgroundColor: t.surface,
               foregroundColor: t.text,
@@ -67,7 +68,7 @@ class GoToButtons extends GetView<GoToController> {
               children: [
                 FloatingActionButton.small(
                   heroTag: 'favorites',
-                  tooltip: 'Estaciones favoritas',
+                  tooltip: l10n.favoriteStations,
                   onPressed: controller.favoritesOpen.toggle,
                   backgroundColor: t.surface,
                   foregroundColor: t.text,
@@ -82,7 +83,7 @@ class GoToButtons extends GetView<GoToController> {
                 GestureDetector(
                   onLongPress: controller.changeHome,
                   child: Tooltip(
-                    message: 'Llévame a casa',
+                    message: l10n.takeMeHome,
                     triggerMode: TooltipTriggerMode.manual,
                     child: FloatingActionButton(
                       heroTag: 'home',
@@ -124,7 +125,7 @@ class GoToButtons extends GetView<GoToController> {
   /// Any station, picked from the list, from the station nearest to the user.
   Future<void> _goToAny(BuildContext context) async {
     controller.favoritesOpen.value = false;
-    final station = await pickStation(title: '¿A qué parada vas?', subtitle: 'Desde la parada más cercana a ti');
+    final station = await pickStation(title: l10n.pickStopTitle, subtitle: l10n.fromNearestStop);
     if (station == null || !context.mounted) return;
     await _goToFavorite(context, station);
   }
@@ -155,7 +156,7 @@ class GoToButtons extends GetView<GoToController> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: Text(
-                  '¿Desde qué parada sales?',
+                  l10n.pickNearbyOriginTitle,
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.text),
                 ),
               ),
@@ -216,7 +217,7 @@ class _FavoritePill extends StatelessWidget {
           ),
           IconButton(
             onPressed: onRemove,
-            tooltip: 'Quitar ${station.name}',
+            tooltip: l10n.removeStation(station.name),
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.close_rounded, size: 16, color: t.faint),
           ),
@@ -320,7 +321,7 @@ class _TrainsSheet extends GetView<GoToController> {
                     ),
                     IconButton(
                       onPressed: controller.changeOrigin,
-                      tooltip: 'Cambiar origen',
+                      tooltip: l10n.changeOrigin,
                       visualDensity: VisualDensity.compact,
                       icon: Icon(Icons.edit_location_alt_outlined, size: 20, color: t.muted),
                     ),
@@ -350,10 +351,10 @@ class _TrainsSheet extends GetView<GoToController> {
                           controller.changeHome();
                         },
                         style: TextButton.styleFrom(foregroundColor: t.muted, padding: EdgeInsets.zero),
-                        child: const Text('Cambiar casa'),
+                        child: Text(l10n.changeHome),
                       ),
                     const Spacer(),
-                    if (next.isNotEmpty) TextButton(onPressed: openDay, child: const Text('Ver todo el horario')),
+                    if (next.isNotEmpty) TextButton(onPressed: openDay, child: Text(l10n.seeWholeTimetable)),
                   ],
                 ),
               ],
@@ -372,7 +373,7 @@ class _TrainsSheet extends GetView<GoToController> {
           children: [
             SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: t.muted)),
             const SizedBox(width: 12),
-            Text('Cargando horarios…', style: TextStyle(color: t.muted)),
+            Text(l10n.loadingTimetables, style: TextStyle(color: t.muted)),
           ],
         ),
       );
@@ -382,8 +383,8 @@ class _TrainsSheet extends GetView<GoToController> {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          controller.notice.value ??
-              (controller.failed.value ? 'No se pudieron cargar los horarios' : 'No hay más trenes hoy'),
+          controller.notice.value?.text ??
+              (controller.failed.value ? l10n.timetablesFailed : l10n.noMoreTrainsToday),
           style: TextStyle(color: t.muted),
         ),
       ),

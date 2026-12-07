@@ -11,6 +11,7 @@ import '../../shared/section_header.dart';
 import 'home_controller.dart';
 import 'widgets/go_to.dart';
 import 'widgets/trip_card.dart';
+import '../../l10n/l10n.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
@@ -69,13 +70,13 @@ Widget _header(BuildContext context, DateTime now) {
       children: [
         IconButton(
           onPressed: () => Get.toNamed(Routes.about),
-          tooltip: 'Acerca de',
+          tooltip: l10n.about,
           icon: Icon(Icons.info_outline_rounded, color: t.muted),
         ),
         const SizedBox(width: 4),
         IconButton(
           onPressed: Get.find<HomeController>().addTrip,
-          tooltip: 'Añadir trayecto',
+          tooltip: l10n.addTrip,
           style: IconButton.styleFrom(
             backgroundColor: t.surface,
             side: BorderSide(color: t.border),
@@ -120,7 +121,7 @@ class _TripGroup extends GetView<HomeController> {
 
   String? _highlightLabel(TripDirection d) {
     if (!controller.nearby.highlighted.contains(d.key)) return null;
-    return controller.nearby.reason.value == NearbyReason.learnedPlace ? 'Lo sueles mirar aquí' : 'Cerca de ti';
+    return controller.nearby.reason.value == NearbyReason.learnedPlace ? l10n.highlightLearned : l10n.highlightNear;
   }
 
   void _confirmDelete(BuildContext context) {
@@ -139,7 +140,7 @@ class _TripGroup extends GetView<HomeController> {
               Text('${trip.aName}  ⇄  ${trip.bName}',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.text)),
               const SizedBox(height: 6),
-              Text('Se eliminarán los dos sentidos del trayecto.', style: TextStyle(color: t.muted)),
+              Text(l10n.deleteTripText, style: TextStyle(color: t.muted)),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -148,13 +149,13 @@ class _TripGroup extends GetView<HomeController> {
                     Navigator.pop(sheet);
                     controller.deleteTrip(trip);
                   },
-                  child: const Text('Eliminar trayecto'),
+                  child: Text(l10n.deleteTrip),
                 ),
               ),
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
-                child: TextButton(onPressed: () => Navigator.pop(sheet), child: const Text('Cancelar')),
+                child: TextButton(onPressed: () => Navigator.pop(sheet), child: Text(l10n.cancel)),
               ),
             ],
           ),
@@ -188,12 +189,11 @@ class _LocationPrompt extends GetView<HomeController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Destacar el trayecto según dónde estés',
+                      Text(l10n.locationPromptTitle,
                           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: t.text)),
                       const SizedBox(height: 4),
                       Text(
-                        'Usa tu ubicación aproximada para poner primero la tarjeta que te interesa. '
-                        'La ubicación no sale del móvil.',
+                        l10n.locationPromptText,
                         style: TextStyle(fontSize: 13, height: 1.4, color: t.muted),
                       ),
                     ],
@@ -207,9 +207,9 @@ class _LocationPrompt extends GetView<HomeController> {
                 TextButton(
                   onPressed: nearby.dismissPrompt,
                   style: TextButton.styleFrom(foregroundColor: t.muted),
-                  child: const Text('Ahora no'),
+                  child: Text(l10n.notNow),
                 ),
-                TextButton(onPressed: nearby.enable, child: const Text('Activar')),
+                TextButton(onPressed: nearby.enable, child: Text(l10n.enable)),
               ],
             ),
           ],
@@ -232,7 +232,7 @@ class _OfflineNote extends StatelessWidget {
           Icon(Icons.cloud_off_rounded, size: 16, color: t.muted),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('Sin conexión. Se muestran los horarios guardados.',
+            child: Text(l10n.offlineNote,
                 style: TextStyle(fontSize: 13, color: t.muted)),
           ),
         ],
@@ -256,11 +256,11 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(Icons.swap_horiz_rounded, size: 40, color: t.faint),
           const SizedBox(height: 16),
-          Text('Aún no tienes trayectos',
+          Text(l10n.emptyTitle,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: t.text)),
           const SizedBox(height: 8),
           Text(
-            'Guarda tu viaje habitual y verás los próximos trenes nada más abrir la app.',
+            l10n.emptyText,
             textAlign: TextAlign.center,
             style: TextStyle(color: t.muted, height: 1.4),
           ),
@@ -268,7 +268,7 @@ class _EmptyState extends StatelessWidget {
           FilledButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Añadir trayecto'),
+            label: Text(l10n.addTrip),
           ),
         ],
       ),

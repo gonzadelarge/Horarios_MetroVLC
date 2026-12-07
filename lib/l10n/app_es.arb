@@ -1,0 +1,324 @@
+{
+  "@@locale": "es",
+  "retry": "Reintentar",
+  "@retry": {
+    "description": "Button after a failed download"
+  },
+  "cancel": "Cancelar",
+  "loadingTimetables": "Cargando horarios…",
+  "timetablesFailed": "No se pudieron cargar los horarios",
+  "noMoreTrainsToday": "No hay más trenes hoy",
+  "tomorrowTag": "mañana",
+  "@tomorrowTag": {
+    "description": "Small tag next to a train time that is tomorrow"
+  },
+  "offline": "Sin conexión",
+  "fromStation": "Desde {station}",
+  "@fromStation": {
+    "description": "Under the station picker title",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "towardsStation": "Hacia {station}",
+  "@towardsStation": {
+    "description": "Under the station picker title",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "tabHome": "Inicio",
+  "@tabHome": {
+    "description": "Bottom bar; also the home screen in other texts"
+  },
+  "timetables": "Horarios",
+  "@timetables": {
+    "description": "Bottom bar, day view title, section titles"
+  },
+  "incidents": "Incidencias",
+  "@incidents": {
+    "description": "Bottom bar and the incidents screen title"
+  },
+  "about": "Acerca de",
+  "addTrip": "Añadir trayecto",
+  "highlightLearned": "Lo sueles mirar aquí",
+  "@highlightLearned": {
+    "description": "Card highlighted from a learned place"
+  },
+  "highlightNear": "Cerca de ti",
+  "@highlightNear": {
+    "description": "Card highlighted because the user is near its station"
+  },
+  "deleteTripText": "Se eliminarán los dos sentidos del trayecto.",
+  "deleteTrip": "Eliminar trayecto",
+  "locationPromptTitle": "Destacar el trayecto según dónde estés",
+  "locationPromptText": "Usa tu ubicación aproximada para poner primero la tarjeta que te interesa. La ubicación no sale del móvil.",
+  "notNow": "Ahora no",
+  "enable": "Activar",
+  "offlineNote": "Sin conexión. Se muestran los horarios guardados.",
+  "emptyTitle": "Aún no tienes trayectos",
+  "emptyText": "Guarda tu viaje habitual y verás los próximos trenes nada más abrir la app.",
+  "tripAlreadySaved": "Ese trayecto ya estaba guardado",
+  "pickHomeTitle": "¿Cuál es tu parada de casa?",
+  "pickHomeSubtitle": "La usará \"Llévame a casa\"",
+  "homeSet": "Casa: {station}",
+  "@homeSet": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "addFavoriteTitle": "Añadir estación favorita",
+  "favoriteAlreadySaved": "Esa estación ya estaba guardada",
+  "pickOriginTitle": "¿Desde dónde sales?",
+  "pickDestinationTitle": "¿A dónde vas?",
+  "stopsFailed": "No se pudo cargar la lista de paradas",
+  "alreadyAtHome": "Ya estás en tu parada de casa",
+  "alreadyAt": "Ya estás en {station}",
+  "@alreadyAt": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "turnOnLocation": "Activa la ubicación del móvil",
+  "allowLocation": "Permite la ubicación en los ajustes del móvil",
+  "locationFailed": "No se pudo obtener tu ubicación",
+  "addStation": "Añadir estación",
+  "goToStop": "Ir a una parada",
+  "favoriteStations": "Estaciones favoritas",
+  "takeMeHome": "Llévame a casa",
+  "pickStopTitle": "¿A qué parada vas?",
+  "fromNearestStop": "Desde la parada más cercana a ti",
+  "pickNearbyOriginTitle": "¿Desde qué parada sales?",
+  "removeStation": "Quitar {station}",
+  "@removeStation": {
+    "description": "Tooltip of a favourite station",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "changeOrigin": "Cambiar origen",
+  "changeHome": "Cambiar casa",
+  "seeWholeTimetable": "Ver todo el horario",
+  "lookupTitle": "Consultar horarios",
+  "origin": "Origen",
+  "destination": "Destino",
+  "swap": "Intercambiar",
+  "seeTimetables": "Ver horarios",
+  "chooseStation": "Elige estación",
+  "searchStation": "Buscar estación",
+  "stationsFailed": "No se pudo cargar la lista de estaciones.",
+  "noStationMatches": "Ninguna estación coincide.",
+  "chooseRoute": "Elegir ruta",
+  "removeFromHome": "Quitar de Inicio",
+  "saveToHome": "Guardar en Inicio",
+  "reverse": "Cambiar sentido",
+  "today": "Hoy",
+  "tomorrow": "Mañana",
+  "otherDay": "Otro día",
+  "pickDay": "Elige un día",
+  "noTrainsThisDay": "No hay trenes este día.",
+  "tripMinutes": "Trayecto {minutes} min",
+  "@tripMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trainsTowards": "Trenes hacia {destinations}",
+  "@trainsTowards": {
+    "placeholders": {
+      "destinations": {
+        "type": "String"
+      }
+    }
+  },
+  "timesFromThere": ". Las horas son de salida desde allí.",
+  "@timesFromThere": {
+    "description": "Follows the walk to the first station"
+  },
+  "withChange": "Con transbordo.",
+  "tripRemovedFromHome": "Trayecto quitado de Inicio",
+  "tripSavedToHome": "Trayecto guardado en Inicio",
+  "routeFastest": "Más rápida",
+  "@routeFastest": {
+    "description": "Route choice"
+  },
+  "routeFewest": "Menos transbordos",
+  "@routeFewest": {
+    "description": "Route choice"
+  },
+  "transfer": "Transbordo",
+  "walkStart": "Ve a pie hasta {station}, {minutes} min",
+  "@walkStart": {
+    "description": "The station name is shown in bold",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "changeAt": "Transbordo en {station}",
+  "@changeAt": {
+    "description": "The station name is shown in bold",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "changeWalk": "Baja en {from} y ve a pie a {station}, {minutes} min",
+  "@changeWalk": {
+    "description": "Both station names are shown in bold",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "station": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "walkEnd": "Baja en {station} y sigue a pie, {minutes} min",
+  "@walkEnd": {
+    "description": "The station name is shown in bold",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeNoRoute": "Sin horarios para este trayecto",
+  "noticeDateNotCovered": "Horario aún no publicado para este día",
+  "noticesOverline": "Avisos",
+  "source": "Fuente: metrovalencia.es",
+  "loading": "Cargando…",
+  "noData": "Sin datos",
+  "incidentsFailed": "No se pudieron cargar los avisos.",
+  "noticesUnavailable": "Avisos no disponibles ahora",
+  "noNotices": "No hay avisos",
+  "updatedAt": "Actualizado a las {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "seeOnMetrovalencia": "Ver en metrovalencia.es",
+  "categoryIncident": "Incidencia",
+  "categoryWeather": "Alerta meteorológica",
+  "categoryTraffic": "Circulación",
+  "categoryEnvironment": "Medioambiental",
+  "categorySpecialService": "Servicio especial",
+  "categoryOther": "Aviso",
+  "@categoryOther": {
+    "description": "A notice without a category"
+  },
+  "version": "Versión {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "unofficial": "App no oficial.",
+  "napText": "Datos del Punto de Acceso Nacional de transporte (NAP), tratados por esta app. Powered by MITRAMS",
+  "@napText": {
+    "description": "NAP licence attribution"
+  },
+  "feedUpdated": "Datos de horarios actualizados el {date}",
+  "@feedUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledMayVary": "Los horarios son programados y pueden variar.",
+  "noticesFrom": "Avisos de metrovalencia.es",
+  "language": "Idioma",
+  "languageSystem": "Idioma del móvil",
+  "@languageSystem": {
+    "description": "Follow the phone language"
+  },
+  "linkFailed": "No se pudo abrir el enlace",
+  "now": "ahora",
+  "@now": {
+    "description": "A train leaving in less than a minute"
+  },
+  "inMinutes": "en {minutes} min",
+  "@inMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "inHours": "en {hours} h",
+  "@inHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "inHoursMinutes": "en {hours} h {minutes} min",
+  "@inHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weekdays": "lunes,martes,miércoles,jueves,viernes,sábado,domingo",
+  "@weekdays": {
+    "description": "Monday first, comma separated"
+  },
+  "weekdaysShort": "lun,mar,mié,jue,vie,sáb,dom",
+  "@weekdaysShort": {
+    "description": "Monday first, comma separated"
+  },
+  "monthsShort": "ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic",
+  "@monthsShort": {
+    "description": "January first, comma separated"
+  },
+  "dayLong": "{weekday}, {day} {month}",
+  "@dayLong": {
+    "description": "\"domingo, 25 oct\"",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  }
+}

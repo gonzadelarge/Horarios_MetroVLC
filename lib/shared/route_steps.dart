@@ -6,6 +6,7 @@ import '../data/models/departure.dart';
 import 'connection_label.dart';
 import 'route_text.dart';
 import 'train_label.dart';
+import '../l10n/l10n.dart';
 
 /// The trip of the first train, like a small route map: a walk to the first station,
 /// the train, each change and the train to take there, a walk at the end, joined by a
@@ -64,7 +65,7 @@ class RouteSteps extends StatelessWidget {
       // Changes the timetable does not name: only the known trains.
       if (route.changes.isEmpty)
         for (final next in connections) ...[
-          (icon(transferIcon), note(const [TextSpan(text: 'Transbordo')])),
+          (icon(transferIcon), note([TextSpan(text: l10n.transfer)])),
           (_Dot(color: t.text), ConnectionLabel(connection: next, showIcon: false)),
         ],
       if (route.walkEnd != null) (icon(walkIcon), note(walkEndSpans(route.walkEnd!, strong))),

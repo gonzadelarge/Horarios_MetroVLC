@@ -1,3 +1,5 @@
+import '../../l10n/l10n.dart';
+
 /// A service notice from metrovalencia.es, read by the API.
 class Incident {
   const Incident({
@@ -25,20 +27,20 @@ class Incident {
   String get seenKey => '$category|$title';
 
   /// "Incidencia", "Servicio especial". Unknown categories are written out as they come.
+  /// In the app language.
   String get categoryLabel {
-    final known = _categories[category];
+    final known = switch (category) {
+      'incidencia' => l10n.categoryIncident,
+      'alerta_meteorologica' => l10n.categoryWeather,
+      'circulacion' => l10n.categoryTraffic,
+      'medioambiental' => l10n.categoryEnvironment,
+      'servicio_especial' => l10n.categorySpecialService,
+      _ => null,
+    };
     if (known != null) return known;
     final words = category.replaceAll('_', ' ').trim();
-    return words.isEmpty ? 'Aviso' : '${words[0].toUpperCase()}${words.substring(1)}';
+    return words.isEmpty ? l10n.categoryOther : '${words[0].toUpperCase()}${words.substring(1)}';
   }
-
-  static const _categories = {
-    'incidencia': 'Incidencia',
-    'alerta_meteorologica': 'Alerta meteorológica',
-    'circulacion': 'Circulación',
-    'medioambiental': 'Medioambiental',
-    'servicio_especial': 'Servicio especial',
-  };
 
   /// Same shape in `/v2/incidents` and in the cache.
   factory Incident.fromJson(Map<String, dynamic> json) => Incident(

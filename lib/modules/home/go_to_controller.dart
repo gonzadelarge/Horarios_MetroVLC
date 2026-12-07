@@ -18,6 +18,7 @@ import '../../data/storage/local_store.dart';
 import '../../shared/messages.dart';
 import '../../shared/pick_station.dart';
 import '../../shared/timetable_notice.dart';
+import '../../l10n/l10n.dart';
 
 /// "Llévame a casa" and favourite stations: trains from the station nearest to
 /// the user to a chosen destination.
@@ -56,8 +57,8 @@ class GoToController extends GetxController {
   final loading = false.obs;
   final failed = false.obs;
 
-  /// The API has no timetable for this trip or day. See [timetableNotice].
-  final notice = Rxn<String>();
+  /// The API has no timetable for this trip or day.
+  final notice = Rxn<TimetableNotice>();
 
   int _requestId = 0;
   Station? _destination;
@@ -79,16 +80,16 @@ class GoToController extends GetxController {
   TripRoute? get route => (today.value ?? tomorrow.value)?.tripRoute;
 
   Future<void> changeHome() async {
-    final station = await pickStation(title: '¿Cuál es tu parada de casa?', subtitle: 'La usará "Llévame a casa"');
+    final station = await pickStation(title: l10n.pickHomeTitle, subtitle: l10n.pickHomeSubtitle);
     if (station == null) return;
     await _home.set(station);
-    showMessage('Casa: ${station.name}');
+    showMessage(l10n.homeSet(station.name));
   }
 
   Future<void> addFavorite() async {
-    final station = await pickStation(title: 'Añadir estación favorita');
+    final station = await pickStation(title: l10n.addFavoriteTitle);
     if (station == null) return;
-    if (!await _favorites.add(station)) showMessage('Esa estación ya estaba guardada');
+    if (!await _favorites.add(station)) showMessage(l10n.favoriteAlreadySaved);
   }
 
   Future<void> removeFavorite(Station station) => _favorites.remove(station.id);
@@ -99,8 +100,8 @@ class GoToController extends GetxController {
     final destination = _destination;
     if (d == null || destination == null) return;
     final station = await pickStation(
-      title: '¿Desde dónde sales?',
-      subtitle: 'Hacia ${d.destinationName}',
+      title: l10n.pickOriginTitle,
+      subtitle: l10n.towardsStation(d.destinationName),
       excludeId: d.destinationId,
     );
     if (station != null) await load(station, destination);
@@ -128,16 +129,16 @@ class GoToController extends GetxController {
       try {
         stations = await _stations.getStations();
       } catch (_) {
-        showMessage('No se pudo cargar la lista de paradas');
+        showMessage(l10n.stopsFailed);
         return null;
       }
       final nearby = nearbyStations(here, stations);
       if (nearby.isEmpty) {
-        showMessage('No se pudo cargar la lista de paradas');
+        showMessage(l10n.stopsFailed);
         return null;
       }
       if (nearby.first.station.id == destination.id) {
-        showMessage(isHome ? 'Ya estás en tu parada de casa' : 'Ya estás en ${destination.name}');
+        showMessage(isHome ? l10n.alreadyAtHome : l10n.alreadyAt(destination.name));
         return null;
       }
       return nearby.where((s) => s.station.id != destination.id).toList();
@@ -167,12 +168,12 @@ class GoToController extends GetxController {
     loading.value = true;
 
     var ok = true;
-    final notices = <String?>[null, null];
+    final notices = <TimetableNotice?>[null, null];
     Future<DayTimetable?> fetch(int i, DateTime date, DayTimetable? fallback) async {
       try {
         return await _timetables.get(d.originId, d.destinationId, date);
       } catch (e) {
-        notices[i] = timetableNotice(e);
+        notices[i] = TimetableNotice.of(e);
         if (notices[i] == null) ok = false;
         return fallback;
       }
@@ -194,11 +195,11 @@ class GoToController extends GetxController {
       access = await _location.request() ? LocationAccess.granted : LocationAccess.denied;
     }
     if (access == LocationAccess.serviceOff) {
-      showMessage('Activa la ubicación del móvil');
+      showMessage(l10n.turnOnLocation);
       return null;
     }
     if (access != LocationAccess.granted) {
-      showMessage('Permite la ubicación en los ajustes del móvil');
+      showMessage(l10n.allowLocation);
       return null;
     }
     // The phone may have given approximate access before. Ask for more only
@@ -208,7 +209,7 @@ class GoToController extends GetxController {
       await _location.upgradeToPrecise();
     }
     final here = await quickPosition(_location, timeout: preciseFixTimeout);
-    if (here == null) showMessage('No se pudo obtener tu ubicación');
+    if (here == null) showMessage(l10n.locationFailed);
     return here;
   }
 }

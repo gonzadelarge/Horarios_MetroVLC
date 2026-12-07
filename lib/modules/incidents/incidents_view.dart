@@ -7,6 +7,7 @@ import '../../data/models/incident.dart';
 import '../../shared/open_link.dart';
 import '../../shared/section_header.dart';
 import 'incidents_controller.dart';
+import '../../l10n/l10n.dart';
 
 class IncidentsView extends GetView<IncidentsController> {
   const IncidentsView({super.key});
@@ -25,7 +26,7 @@ class IncidentsView extends GetView<IncidentsController> {
             return CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                const SliverToBoxAdapter(child: SectionHeader(overline: 'Avisos', title: 'Incidencias')),
+                SliverToBoxAdapter(child: SectionHeader(overline: l10n.noticesOverline, title: l10n.incidents)),
                 SliverToBoxAdapter(child: _Status(updated: updated, offline: controller.offline.value)),
                 if (items.isEmpty)
                   SliverFillRemaining(hasScrollBody: false, child: _emptyState())
@@ -41,7 +42,7 @@ class IncidentsView extends GetView<IncidentsController> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(20, 16, 20, 32 + MediaQuery.paddingOf(context).bottom),
-                      child: Text('Fuente: metrovalencia.es', style: TextStyle(fontSize: 12, color: t.faint)),
+                      child: Text(l10n.source, style: TextStyle(fontSize: 12, color: t.faint)),
                     ),
                   ),
                 ],
@@ -57,21 +58,21 @@ class IncidentsView extends GetView<IncidentsController> {
     if (controller.updatedAt.value == null) {
       return _Empty(
         icon: Icons.cloud_off_rounded,
-        title: controller.loading.value ? 'Cargando…' : 'Sin datos',
-        text: controller.loading.value ? '' : 'No se pudieron cargar los avisos.',
+        title: controller.loading.value ? l10n.loading : l10n.noData,
+        text: controller.loading.value ? '' : l10n.incidentsFailed,
       );
     }
     if (!controller.sourceOk.value) {
-      return const _Empty(
+      return _Empty(
         icon: Icons.cloud_off_rounded,
-        title: 'Avisos no disponibles ahora',
-        text: 'Fuente: metrovalencia.es',
+        title: l10n.noticesUnavailable,
+        text: l10n.source,
       );
     }
-    return const _Empty(
+    return _Empty(
       icon: Icons.check_circle_outline_rounded,
-      title: 'No hay avisos',
-      text: 'Fuente: metrovalencia.es',
+      title: l10n.noNotices,
+      text: l10n.source,
     );
   }
 }
@@ -88,8 +89,8 @@ class _Status extends StatelessWidget {
     final u = updated;
     if (u == null && !offline) return const SizedBox.shrink();
     final text = [
-      if (offline) 'Sin conexión',
-      if (u != null) 'Actualizado a las ${formatTime(u)}',
+      if (offline) l10n.offline,
+      if (u != null) l10n.updatedAt(formatTime(u)),
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -152,7 +153,7 @@ class _IncidentCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text('Ver en metrovalencia.es',
+                    Text(l10n.seeOnMetrovalencia,
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.accent)),
                     const SizedBox(width: 4),
                     Icon(Icons.open_in_new_rounded, size: 14, color: t.accent),

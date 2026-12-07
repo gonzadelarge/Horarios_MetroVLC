@@ -4,6 +4,7 @@ import '../../app/routes/app_routes.dart';
 import '../../data/models/favorite_trip.dart';
 import '../../data/models/station.dart';
 import '../../shared/pick_station.dart';
+import '../../l10n/l10n.dart';
 
 /// "Horarios" tab: look up any trip without saving it.
 class LookupController extends GetxController {
@@ -13,15 +14,15 @@ class LookupController extends GetxController {
   bool get ready => origin.value != null && destination.value != null;
 
   Future<void> pickOrigin() async {
-    final s = await pickStation(title: 'Origen', excludeId: destination.value?.id);
+    final s = await pickStation(title: l10n.origin, excludeId: destination.value?.id);
     if (s != null) origin.value = s;
   }
 
   Future<void> pickDestination() async {
     final from = origin.value;
     final s = await pickStation(
-      title: 'Destino',
-      subtitle: from == null ? null : 'Desde ${from.name}',
+      title: l10n.destination,
+      subtitle: from == null ? null : l10n.fromStation(from.name),
       excludeId: from?.id,
     );
     if (s != null) destination.value = s;

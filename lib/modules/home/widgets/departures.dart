@@ -8,6 +8,7 @@ import '../../../shared/connection_label.dart';
 import '../../../shared/route_steps.dart';
 import '../../../shared/route_text.dart';
 import '../../../shared/train_label.dart';
+import '../../../l10n/l10n.dart';
 
 /// The next departures: the first one large, then the rest, each with its line and
 /// destination. [connections] holds the trains to take at each change of [route].
@@ -58,7 +59,7 @@ class Departures extends StatelessWidget {
             ),
             if (isAfterToday(first.at, now)) ...[
               const SizedBox(width: 10),
-              _Tag(label: 'mañana', color: t.muted, background: t.background),
+              _Tag(label: l10n.tomorrowTag, color: t.muted, background: t.background),
             ],
             const Spacer(),
             _Tag(label: formatUntil(first.at, now), color: t.accent, background: t.accentSoft),
@@ -164,7 +165,7 @@ class _LaterTime extends StatelessWidget {
         if (isAfterToday(time, now) && !isAfterToday(first, now))
           Padding(
             padding: const EdgeInsets.only(left: 4),
-            child: Text('mañana', style: TextStyle(fontSize: 12, color: t.faint)),
+            child: Text(l10n.tomorrowTag, style: TextStyle(fontSize: 12, color: t.faint)),
           ),
       ],
     );

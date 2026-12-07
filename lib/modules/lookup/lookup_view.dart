@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../app/theme/app_theme.dart';
 import '../../shared/section_header.dart';
 import 'lookup_controller.dart';
+import '../../l10n/l10n.dart';
 
 class LookupView extends GetView<LookupController> {
   const LookupView({super.key});
@@ -15,7 +16,7 @@ class LookupView extends GetView<LookupController> {
       body: SafeArea(
         child: ListView(
           children: [
-            const SectionHeader(overline: 'Horarios', title: 'Consultar horarios'),
+            SectionHeader(overline: l10n.timetables, title: l10n.lookupTitle),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Obx(() => Material(
@@ -30,13 +31,13 @@ class LookupView extends GetView<LookupController> {
                         Column(
                           children: [
                             _StationField(
-                              label: 'Origen',
+                              label: l10n.origin,
                               value: controller.origin.value?.name,
                               onTap: controller.pickOrigin,
                             ),
                             Divider(color: t.border, indent: 20, endIndent: 72),
                             _StationField(
-                              label: 'Destino',
+                              label: l10n.destination,
                               value: controller.destination.value?.name,
                               onTap: controller.pickDestination,
                             ),
@@ -49,7 +50,7 @@ class LookupView extends GetView<LookupController> {
                           child: Center(
                             child: IconButton(
                               onPressed: controller.swap,
-                              tooltip: 'Intercambiar',
+                              tooltip: l10n.swap,
                               style: IconButton.styleFrom(
                                 backgroundColor: t.background,
                                 side: BorderSide(color: t.border),
@@ -66,7 +67,7 @@ class LookupView extends GetView<LookupController> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Obx(() => FilledButton(
                     onPressed: controller.ready ? controller.open : null,
-                    child: const Text('Ver horarios'),
+                    child: Text(l10n.seeTimetables),
                   )),
             ),
           ],
@@ -99,7 +100,7 @@ class _StationField extends StatelessWidget {
                   Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.faint)),
                   const SizedBox(height: 4),
                   Text(
-                    value ?? 'Elige estación',
+                    value ?? l10n.chooseStation,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 17,

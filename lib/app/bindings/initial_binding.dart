@@ -10,6 +10,7 @@ import '../../data/repositories/incident_repository.dart';
 import '../../data/repositories/learned_places_repository.dart';
 import '../../data/repositories/station_repository.dart';
 import '../../data/repositories/timetable_repository.dart';
+import '../../data/services/language_service.dart';
 import '../../data/services/location_service.dart';
 import '../../data/storage/local_store.dart';
 
@@ -34,5 +35,6 @@ class InitialBinding extends Bindings {
     Get.put(IncidentRepository(api, store, clock), permanent: true);
     Get.put(LearnedPlacesRepository(store, clock), permanent: true);
     Get.put<LocationService>(GeolocatorLocationService(), permanent: true);
+    Get.put(LanguageService(store), permanent: true);
   }
 }

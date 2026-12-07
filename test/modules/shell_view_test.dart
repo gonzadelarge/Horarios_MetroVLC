@@ -14,8 +14,10 @@ import 'package:horarios_metro_vlc/data/repositories/incident_repository.dart';
 import 'package:horarios_metro_vlc/data/repositories/learned_places_repository.dart';
 import 'package:horarios_metro_vlc/data/repositories/station_repository.dart';
 import 'package:horarios_metro_vlc/data/repositories/timetable_repository.dart';
+import 'package:horarios_metro_vlc/data/services/language_service.dart';
 import 'package:horarios_metro_vlc/data/services/location_service.dart';
 import 'package:horarios_metro_vlc/data/storage/local_store.dart';
+import 'package:horarios_metro_vlc/l10n/l10n.dart';
 import 'package:horarios_metro_vlc/modules/day_view/day_view_controller.dart';
 import 'package:horarios_metro_vlc/modules/home/go_to_controller.dart';
 import 'package:horarios_metro_vlc/modules/home/home_controller.dart';
@@ -80,6 +82,7 @@ void main() {
     List<Station> favoriteStations = const [],
     String timetableFile = 'timetable_arago_colon.json',
     String? timetableError,
+    List<Locale> phoneLanguages = const [Locale('es', 'ES')],
   }) async {
     final store = MemoryStore();
     fakeApi = FakeApi(timetableFile: timetableFile)..timetableError = timetableError;
@@ -102,9 +105,14 @@ void main() {
     Get.put(LearnedPlacesRepository(store, clock));
     Get.put<LocalStore>(store);
     Get.put<LocationService>(location ?? FakeLocation(LocationAccess.denied));
+    // Spanish unless a test asks for another phone language: most tests find Spanish texts.
+    Get.put(LanguageService(store, deviceLocales: () => phoneLanguages));
 
     await tester.pumpWidget(GetMaterialApp(
       theme: AppTheme.light(),
+      locale: appLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       initialRoute: Routes.home,
       getPages: AppPages.pages,
     ));
@@ -127,7 +135,9 @@ void main() {
     Get.delete<NearbyController>(force: true);
     Get.delete<GoToController>(force: true);
     Get.delete<DayViewController>(force: true);
+    Get.delete<LanguageService>(force: true);
     Get.reset();
+    setAppLocale(spanish);
   });
 
   testWidgets('shows the empty state without trips', (tester) async {
@@ -240,6 +250,47 @@ void main() {
     expect(find.textContaining('Powered by MITRAMS'), findsOneWidget);
     expect(find.text('Datos de horarios actualizados el 24/11/2026'), findsOneWidget);
     expect(find.text('Avisos de metrovalencia.es'), findsOneWidget);
+  });
+
+  group('language', () {
+    testWidgets('a phone in Catalan gets the app in Catalan', (tester) async {
+      await pumpApp(tester, phoneLanguages: const [Locale('ca', 'ES')]);
+
+      expect(find.text('Encara no tens trajectes'), findsOneWidget);
+      expect(find.text('Inici'), findsOneWidget);
+      expect(find.text('Incidències'), findsOneWidget);
+    });
+
+    testWidgets('"Acerca de" switches to Català and back to the phone language', (tester) async {
+      await pumpApp(tester, trips: [trip]);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Acerca de'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Català'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Català'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quant a'), findsOneWidget);
+      expect(find.text("Dades d'horaris actualitzades el 24/11/2026"), findsOneWidget);
+      expect(Get.find<LocalStore>().read<String>('language'), 'ca');
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Inici'), findsOneWidget);
+      expect(find.text('Horaris'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Quant a'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Idioma del mòbil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Idioma del mòbil'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Idioma del móvil'), findsOneWidget);
+      expect(Get.find<LocalStore>().read<String>('language'), isNull);
+    });
   });
 
   group('go home', () {

@@ -6,6 +6,7 @@ import '../../../data/models/favorite_trip.dart';
 import '../../../data/models/departure.dart';
 import '../home_controller.dart';
 import 'departures.dart';
+import '../../../l10n/l10n.dart';
 
 /// One direction of a saved trip with its next departures.
 class TripCard extends StatelessWidget {
@@ -84,7 +85,7 @@ class TripCard extends StatelessWidget {
           children: [
             SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: t.muted)),
             const SizedBox(width: 12),
-            Text('Cargando horarios…', style: TextStyle(color: t.muted)),
+            Text(l10n.loadingTimetables, style: TextStyle(color: t.muted)),
           ],
         ),
       );
@@ -95,7 +96,7 @@ class TripCard extends StatelessWidget {
         height: 52,
         child: Align(
           alignment: Alignment.centerLeft,
-          child: Text(notice, style: TextStyle(color: t.muted)),
+          child: Text(notice.text, style: TextStyle(color: t.muted)),
         ),
       );
     }
@@ -105,9 +106,9 @@ class TripCard extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text('No se pudieron cargar los horarios', style: TextStyle(color: t.muted)),
+              child: Text(l10n.timetablesFailed, style: TextStyle(color: t.muted)),
             ),
-            TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+            TextButton(onPressed: onRetry, child: Text(l10n.retry)),
           ],
         ),
       );
@@ -116,7 +117,7 @@ class TripCard extends StatelessWidget {
       height: 52,
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Text('No hay más trenes hoy', style: TextStyle(color: t.muted)),
+        child: Text(l10n.noMoreTrainsToday, style: TextStyle(color: t.muted)),
       ),
     );
   }
@@ -178,7 +179,7 @@ class _RouteLine extends StatelessWidget {
         ),
         IconButton(
           onPressed: onDelete,
-          tooltip: 'Eliminar trayecto',
+          tooltip: l10n.deleteTrip,
           visualDensity: VisualDensity.compact,
           icon: Icon(Icons.close_rounded, size: 18, color: t.faint),
         ),

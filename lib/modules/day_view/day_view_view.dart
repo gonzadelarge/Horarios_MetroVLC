@@ -10,6 +10,7 @@ import '../../shared/route_steps.dart';
 import '../../shared/route_text.dart';
 import '../../shared/train_label.dart';
 import 'day_view_controller.dart';
+import '../../l10n/l10n.dart';
 
 class DayViewView extends GetView<DayViewController> {
   const DayViewView({super.key});
@@ -19,7 +20,7 @@ class DayViewView extends GetView<DayViewController> {
     final t = AppTokens.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Horarios'),
+        title: Text(l10n.timetables),
         actions: [
           Obx(() {
             final tt = controller.timetable.value;
@@ -27,7 +28,7 @@ class DayViewView extends GetView<DayViewController> {
             // Stays while "fewest" is picked, so the user can always go back.
             if (tt == null || (!tt.otherRoute && choice == RouteChoice.fastest)) return const SizedBox.shrink();
             return PopupMenuButton<RouteChoice>(
-              tooltip: 'Elegir ruta',
+              tooltip: l10n.chooseRoute,
               initialValue: choice,
               onSelected: controller.selectRoute,
               icon: Icon(Icons.alt_route_rounded, color: choice == RouteChoice.fewest ? t.accent : null),
@@ -40,14 +41,14 @@ class DayViewView extends GetView<DayViewController> {
           Obx(
             () => IconButton(
               onPressed: controller.toggleSaved,
-              tooltip: controller.saved.value ? 'Quitar de Inicio' : 'Guardar en Inicio',
+              tooltip: controller.saved.value ? l10n.removeFromHome : l10n.saveToHome,
               icon: Icon(
                 controller.saved.value ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                 color: controller.saved.value ? t.accent : null,
               ),
             ),
           ),
-          IconButton(onPressed: controller.swap, tooltip: 'Cambiar sentido', icon: const Icon(Icons.swap_vert_rounded)),
+          IconButton(onPressed: controller.swap, tooltip: l10n.reverse, icon: const Icon(Icons.swap_vert_rounded)),
           const SizedBox(width: 4),
         ],
       ),
@@ -77,8 +78,8 @@ class DayViewView extends GetView<DayViewController> {
                       showSelectedIcon: false,
                       emptySelectionAllowed: true,
                       segments: [
-                        ButtonSegment(value: today, label: const Text('Hoy')),
-                        ButtonSegment(value: tomorrow, label: const Text('Mañana')),
+                        ButtonSegment(value: today, label: Text(l10n.today)),
+                        ButtonSegment(value: tomorrow, label: Text(l10n.tomorrow)),
                       ],
                       selected: other ? {} : {date},
                       onSelectionChanged: (s) {
@@ -88,7 +89,7 @@ class DayViewView extends GetView<DayViewController> {
                   ),
                   const SizedBox(width: 8),
                   _DateButton(
-                    label: other ? '${formatWeekdayShort(date)} ${date.day}/${date.month}' : 'Otro día',
+                    label: other ? '${formatWeekdayShort(date)} ${date.day}/${date.month}' : l10n.otherDay,
                     selected: other,
                     onPressed: () => _pickDate(context),
                   ),
@@ -109,7 +110,7 @@ class DayViewView extends GetView<DayViewController> {
       initialDate: controller.date.value,
       firstDate: controller.today,
       lastDate: controller.lastSelectableDay,
-      helpText: 'Elige un día',
+      helpText: l10n.pickDay,
     );
     if (picked != null) controller.selectDate(picked);
   }
@@ -126,17 +127,17 @@ class DayViewView extends GetView<DayViewController> {
 
     if (timetable == null) {
       final notice = controller.notice.value;
-      if (notice != null) return _Message(text: '$notice.');
+      if (notice != null) return _Message(text: '${notice.text}.');
       if (controller.failed.value) {
         return _Message(
-          text: 'No se pudieron cargar los horarios.',
-          action: TextButton(onPressed: () => controller.load(force: true), child: const Text('Reintentar')),
+          text: '${l10n.timetablesFailed}.',
+          action: TextButton(onPressed: () => controller.load(force: true), child: Text(l10n.retry)),
         );
       }
       return const Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)));
     }
     if (timetable.departures.isEmpty) {
-      return const _Message(text: 'No hay trenes este día.');
+      return _Message(text: l10n.noTrainsThisDay);
     }
     final route = timetable.tripRoute;
 
@@ -214,8 +215,8 @@ class _Summary extends StatelessWidget {
     final tt = timetable;
     final details = <String>[
       if (tt != null && (tt.otherRoute || route == RouteChoice.fewest)) routeName(route),
-      if (tt?.durationMinutes != null) 'Trayecto ${tt!.durationMinutes} min',
-      if (tt != null && tt.destinations.isNotEmpty) 'Trenes hacia ${tt.destinations.join(', ')}',
+      if (tt?.durationMinutes != null) l10n.tripMinutes(tt!.durationMinutes!),
+      if (tt != null && tt.destinations.isNotEmpty) l10n.trainsTowards(tt.destinations.join(', ')),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
@@ -268,10 +269,10 @@ class _RouteNote extends StatelessWidget {
       if (tt.walkStart != null)
         (
           walkIcon,
-          [...walkStartSpans(tt.walkStart!, strong), const TextSpan(text: '. Las horas son de salida desde allí.')],
+          [...walkStartSpans(tt.walkStart!, strong), TextSpan(text: l10n.timesFromThere)],
         ),
       for (final change in tt.connections) (changeIcon(change), changeSpans(change, strong)),
-      if (tt.connections.isEmpty && tt.legs > 1) (transferIcon, const [TextSpan(text: 'Con transbordo.')]),
+      if (tt.connections.isEmpty && tt.legs > 1) (transferIcon, [TextSpan(text: l10n.withChange)]),
       if (tt.walkEnd != null) (walkIcon, walkEndSpans(tt.walkEnd!, strong)),
     ];
     return Column(

@@ -13,6 +13,7 @@ import '../../data/repositories/timetable_repository.dart';
 import '../../data/services/connections.dart';
 import '../../shared/messages.dart';
 import '../../shared/timetable_notice.dart';
+import '../../l10n/l10n.dart';
 
 class DayViewController extends GetxController {
   DayViewController(TripDirection initial, this._timetables, this._favorites, this._clock)
@@ -48,8 +49,8 @@ class DayViewController extends GetxController {
   final loading = false.obs;
   final failed = false.obs;
 
-  /// The API has no timetable for this trip or day. See [timetableNotice].
-  final notice = Rxn<String>();
+  /// The API has no timetable for this trip or day.
+  final notice = Rxn<TimetableNotice>();
   final saved = false.obs;
   late final Rx<DateTime> now;
   final scroll = ScrollController();
@@ -121,10 +122,10 @@ class DayViewController extends GetxController {
     final trip = _trip;
     if (_favorites.contains(trip.id)) {
       await _favorites.remove(trip.id);
-      showMessage('Trayecto quitado de Inicio');
+      showMessage(l10n.tripRemovedFromHome);
     } else {
       await _favorites.add(trip);
-      showMessage('Trayecto guardado en Inicio');
+      showMessage(l10n.tripSavedToHome);
     }
     _updateSaved();
   }
@@ -157,7 +158,7 @@ class DayViewController extends GetxController {
     } catch (e) {
       if (request != _requestId) return;
       if (timetable.value == null) {
-        notice.value = timetableNotice(e);
+        notice.value = TimetableNotice.of(e);
         failed.value = notice.value == null;
       }
     } finally {

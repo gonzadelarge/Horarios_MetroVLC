@@ -16,6 +16,7 @@ import '../../shared/messages.dart';
 import '../../shared/pick_station.dart';
 import '../../shared/timetable_notice.dart';
 import 'nearby_controller.dart';
+import '../../l10n/l10n.dart';
 
 /// What the home knows about one direction of a trip.
 class DirectionState {
@@ -28,9 +29,8 @@ class DirectionState {
   /// The last download failed and there is nothing cached to show.
   final bool failed;
 
-  /// The API has no timetable for this trip or day, for example "Sin horarios para
-  /// este trayecto". Shown when there is nothing cached.
-  final String? notice;
+  /// The API has no timetable for this trip or day. Shown when there is nothing cached.
+  final TimetableNotice? notice;
 
   bool get hasData => today != null || tomorrow != null;
 }
@@ -150,7 +150,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     final added = await _favorites.add(
       FavoriteTrip(aId: origin.id, aName: origin.name, bId: destination.id, bName: destination.name),
     );
-    if (!added) showMessage('Ese trayecto ya estaba guardado');
+    if (!added) showMessage(l10n.tripAlreadySaved);
   }
 
   Future<void> deleteTrip(FavoriteTrip trip) => _favorites.remove(trip.id);
@@ -204,12 +204,12 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     );
 
     var ok = true;
-    final notices = <String?>[null, null];
+    final notices = <TimetableNotice?>[null, null];
     Future<DayTimetable?> load(int i, DateTime date, DayTimetable? fallback) async {
       try {
         return await _timetables.get(d.originId, d.destinationId, date, force: force);
       } catch (e) {
-        notices[i] = timetableNotice(e);
+        notices[i] = TimetableNotice.of(e);
         if (notices[i] == null) ok = false;
         return fallback;
       }
