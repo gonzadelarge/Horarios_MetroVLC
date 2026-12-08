@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'No hay trenes este día.'**
   String get noTrainsThisDay;
 
+  /// Trip duration on the home cards, next to a clock icon
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min'**
+  String durationShort(int minutes);
+
   /// No description provided for @tripMinutes.
   ///
   /// In es, this message translates to:

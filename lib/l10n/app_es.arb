@@ -127,6 +127,15 @@
   "otherDay": "Otro día",
   "pickDay": "Elige un día",
   "noTrainsThisDay": "No hay trenes este día.",
+  "durationShort": "{minutes} min",
+  "@durationShort": {
+    "description": "Trip duration on the home cards, next to a clock icon",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "tripMinutes": "Trayecto {minutes} min",
   "@tripMinutes": {
     "placeholders": {

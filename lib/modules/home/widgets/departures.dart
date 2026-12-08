@@ -23,6 +23,7 @@ class Departures extends StatelessWidget {
     required this.now,
     this.connections = const {},
     this.route,
+    this.durationMinutes,
   });
 
   final List<Departure> next;
@@ -31,6 +32,9 @@ class Departures extends StatelessWidget {
 
   /// The changes and walks of the trip. Null or direct: one train, no steps.
   final TripRoute? route;
+
+  /// Minutes of the trip, shown next to the first time as a clock icon and "31 min". Null: not shown.
+  final int? durationMinutes;
 
   @override
   Widget build(BuildContext context) {
@@ -46,22 +50,58 @@ class Departures extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              formatTime(first.at),
-              style: TextStyle(
-                fontSize: 44,
-                fontWeight: FontWeight.w600,
-                height: 1,
-                letterSpacing: -1.2,
-                color: t.text,
-                fontFeatures: tabular,
+            // The time, the "mañana" tag and the duration sit on the time's baseline,
+            // so the duration lines up with the bottom of the digits.
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    formatTime(first.at),
+                    style: TextStyle(
+                      fontSize: 44,
+                      fontWeight: FontWeight.w600,
+                      height: 1,
+                      letterSpacing: -1.2,
+                      color: t.text,
+                      fontFeatures: tabular,
+                    ),
+                  ),
+                  if (isAfterToday(first.at, now)) ...[
+                    const SizedBox(width: 10),
+                    _Tag(label: l10n.tomorrowTag, color: t.muted, background: t.background),
+                  ],
+                  // One text with the icon inside, so on a narrow card it is clipped
+                  // instead of overflowing.
+                  if (durationMinutes != null)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 4),
+                                  child: Icon(Icons.schedule_rounded, size: 15, color: t.muted),
+                                ),
+                              ),
+                              TextSpan(text: l10n.durationShort(durationMinutes!)),
+                            ],
+                          ),
+                          semanticsLabel: l10n.tripMinutes(durationMinutes!),
+                          style: TextStyle(fontSize: 13, color: t.muted, fontFeatures: tabular),
+                          maxLines: 1,
+                          overflow: TextOverflow.clip,
+                          softWrap: false,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (isAfterToday(first.at, now)) ...[
-              const SizedBox(width: 10),
-              _Tag(label: l10n.tomorrowTag, color: t.muted, background: t.background),
-            ],
-            const Spacer(),
             _Tag(label: formatUntil(first.at, now), color: t.accent, background: t.accentSoft),
           ],
         ),

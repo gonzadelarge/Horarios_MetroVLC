@@ -68,6 +68,7 @@
   "otherDay": "Un altre dia",
   "pickDay": "Tria un dia",
   "noTrainsThisDay": "No hi ha trens este dia.",
+  "durationShort": "{minutes} min",
   "tripMinutes": "Trajecte de {minutes} min",
   "trainsTowards": "Trens cap a {destinations}",
   "timesFromThere": ". Les hores són d'eixida des d'allí.",

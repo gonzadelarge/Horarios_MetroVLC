@@ -79,6 +79,9 @@ class GoToController extends GetxController {
   /// The changes and walks of the trip. Null before any timetable is loaded.
   TripRoute? get route => (today.value ?? tomorrow.value)?.tripRoute;
 
+  /// Minutes of the trip, as in the day view. Null when unknown.
+  int? get durationMinutes => (today.value ?? tomorrow.value)?.durationMinutes;
+
   Future<void> changeHome() async {
     final station = await pickStation(title: l10n.pickHomeTitle, subtitle: l10n.pickHomeSubtitle);
     if (station == null) return;

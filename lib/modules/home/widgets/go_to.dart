@@ -337,6 +337,7 @@ class _TrainsSheet extends GetView<GoToController> {
                       now: now,
                       connections: controller.connections(next),
                       route: controller.route,
+                      durationMinutes: controller.durationMinutes,
                     ),
                   ),
                 ] else

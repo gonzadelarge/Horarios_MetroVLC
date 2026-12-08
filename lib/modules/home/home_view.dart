@@ -108,6 +108,7 @@ class _TripGroup extends GetView<HomeController> {
             next: controller.nextOf(d),
             connections: controller.connectionsOf(d, controller.nextOf(d)),
             route: controller.routeOf(d),
+            durationMinutes: controller.durationOf(d),
             now: now,
             onTap: () => controller.openDay(d),
             onLongPress: () => _confirmDelete(context),

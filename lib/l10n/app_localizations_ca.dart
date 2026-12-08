@@ -226,6 +226,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get noTrainsThisDay => 'No hi ha trens este dia.';
 
   @override
+  String durationShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String tripMinutes(int minutes) {
     return 'Trajecte de $minutes min';
   }

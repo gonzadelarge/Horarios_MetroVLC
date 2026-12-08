@@ -18,6 +18,7 @@ class TripCard extends StatelessWidget {
     required this.next,
     this.connections = const {},
     this.route,
+    this.durationMinutes,
     required this.now,
     required this.onTap,
     required this.onLongPress,
@@ -33,6 +34,7 @@ class TripCard extends StatelessWidget {
   final List<Departure> next;
   final Map<Departure, List<Departure>> connections;
   final TripRoute? route;
+  final int? durationMinutes;
   final DateTime now;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
@@ -76,6 +78,7 @@ class TripCard extends StatelessWidget {
         now: now,
         connections: connections,
         route: route,
+        durationMinutes: durationMinutes,
       );
     }
     if (state.loading && !state.hasData) {

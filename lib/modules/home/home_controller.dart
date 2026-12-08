@@ -129,6 +129,12 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     return (s.today ?? s.tomorrow)?.tripRoute;
   }
 
+  /// Minutes of the trip, as in the day view. Null when unknown.
+  int? durationOf(TripDirection d) {
+    final s = stateOf(d);
+    return (s.today ?? s.tomorrow)?.durationMinutes;
+  }
+
   /// Fresh cache entries are not downloaded again unless [force] is true.
   Future<void> refreshAll({bool force = false}) async {
     final directions = trips.expand((t) => t.directions).toList();
