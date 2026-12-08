@@ -33,7 +33,7 @@ class Departures extends StatelessWidget {
   /// The changes and walks of the trip. Null or direct: one train, no steps.
   final TripRoute? route;
 
-  /// Minutes of the trip, shown next to the first time as a clock icon and "31 min". Null: not shown.
+  /// Minutes of the trip, shown next to the first time as a timer icon and "31 min". Null: not shown.
   final int? durationMinutes;
 
   @override
@@ -70,7 +70,11 @@ class Departures extends StatelessWidget {
                   ),
                   if (isAfterToday(first.at, now)) ...[
                     const SizedBox(width: 10),
-                    _Tag(label: l10n.tomorrowTag, color: t.muted, background: t.background),
+                    _Tag(
+                      label: l10n.tomorrowTag,
+                      color: t.muted,
+                      background: t.background,
+                    ),
                   ],
                   // One text with the icon inside, so on a narrow card it is clipped
                   // instead of overflowing.
@@ -85,14 +89,24 @@ class Departures extends StatelessWidget {
                                 alignment: PlaceholderAlignment.middle,
                                 child: Padding(
                                   padding: const EdgeInsets.only(right: 4),
-                                  child: Icon(Icons.schedule_rounded, size: 15, color: t.muted),
+                                  child: Icon(
+                                    Icons.timer,
+                                    size: 15,
+                                    color: t.muted,
+                                  ),
                                 ),
                               ),
-                              TextSpan(text: l10n.durationShort(durationMinutes!)),
+                              TextSpan(
+                                text: l10n.durationShort(durationMinutes!),
+                              ),
                             ],
                           ),
                           semanticsLabel: l10n.tripMinutes(durationMinutes!),
-                          style: TextStyle(fontSize: 13, color: t.muted, fontFeatures: tabular),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: t.muted,
+                            fontFeatures: tabular,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.clip,
                           softWrap: false,
@@ -102,12 +116,20 @@ class Departures extends StatelessWidget {
                 ],
               ),
             ),
-            _Tag(label: formatUntil(first.at, now), color: t.accent, background: t.accentSoft),
+            _Tag(
+              label: formatUntil(first.at, now),
+              color: t.accent,
+              background: t.accentSoft,
+            ),
           ],
         ),
         const SizedBox(height: 8),
         if (change)
-          RouteSteps(train: first, route: trip, connections: connections[first] ?? const [])
+          RouteSteps(
+            train: first,
+            route: trip,
+            connections: connections[first] ?? const [],
+          )
         else
           TrainLabel(train: first),
         if (later.isNotEmpty) ...[
@@ -174,7 +196,9 @@ class _LaterRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 ConnectionLabel(
                   connection: next,
-                  icon: i < route.changes.length ? changeIcon(route.changes[i]) : transferIcon,
+                  icon: i < route.changes.length
+                      ? changeIcon(route.changes[i])
+                      : transferIcon,
                 ),
               ],
             ],
@@ -186,7 +210,11 @@ class _LaterRow extends StatelessWidget {
 }
 
 class _LaterTime extends StatelessWidget {
-  const _LaterTime({required this.time, required this.now, required this.first});
+  const _LaterTime({
+    required this.time,
+    required this.now,
+    required this.first,
+  });
 
   final DateTime time;
   final DateTime now;
@@ -200,12 +228,20 @@ class _LaterTime extends StatelessWidget {
       children: [
         Text(
           formatTime(time),
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: t.muted, fontFeatures: tabular),
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: t.muted,
+            fontFeatures: tabular,
+          ),
         ),
         if (isAfterToday(time, now) && !isAfterToday(first, now))
           Padding(
             padding: const EdgeInsets.only(left: 4),
-            child: Text(l10n.tomorrowTag, style: TextStyle(fontSize: 12, color: t.faint)),
+            child: Text(
+              l10n.tomorrowTag,
+              style: TextStyle(fontSize: 12, color: t.faint),
+            ),
           ),
       ],
     );
@@ -213,7 +249,11 @@ class _LaterTime extends StatelessWidget {
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag({required this.label, required this.color, required this.background});
+  const _Tag({
+    required this.label,
+    required this.color,
+    required this.background,
+  });
 
   final String label;
   final Color color;
@@ -223,10 +263,18 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color, fontFeatures: tabular),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: color,
+          fontFeatures: tabular,
+        ),
       ),
     );
   }

@@ -506,7 +506,7 @@ abstract class AppLocalizations {
   /// **'No hay trenes este día.'**
   String get noTrainsThisDay;
 
-  /// Trip duration on the home cards, next to a clock icon
+  /// Trip duration on the home cards, next to a timer icon
   ///
   /// In es, this message translates to:
   /// **'{minutes} min'**
