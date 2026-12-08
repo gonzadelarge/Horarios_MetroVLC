@@ -56,8 +56,8 @@ void main() {
     test('time until a train and the date', () {
       final now = DateTime(2026, 10, 27, 8, 0, 30);
       expect(formatUntil(DateTime(2026, 10, 27, 8, 1), now), 'ara');
-      expect(formatUntil(DateTime(2026, 10, 27, 8, 5), now), "d'aquí a 4 min");
-      expect(formatUntil(DateTime(2026, 10, 27, 9, 6), now), "d'aquí a 1 h 5 min");
+      expect(formatUntil(DateTime(2026, 10, 27, 8, 5), now), 'en 4 min');
+      expect(formatUntil(DateTime(2026, 10, 27, 9, 6), now), 'en 1 h 5 min');
       expect(formatDayLong(DateTime(2026, 10, 25)), 'diumenge, 25 oct');
       expect(formatWeekdayShort(DateTime(2026, 10, 31)), 'ds');
     });
@@ -65,11 +65,11 @@ void main() {
     test('notices and incident categories', () {
       expect(
         TimetableNotice.of(MetroApiException('x', code: MetroApiException.noRoute))?.text,
-        'No hi ha horaris per a aquest trajecte',
+        'Sense horaris per a este trajecte',
       );
       expect(
         const Incident(category: 'servicio_especial', priority: false, title: 'x', lines: []).categoryLabel,
-        'Servei especial',
+        'Servici especial',
       );
     });
 
@@ -77,7 +77,7 @@ void main() {
       setAppLocale(spanish);
       final notice = TimetableNotice.of(MetroApiException('x', code: MetroApiException.dateNotCovered));
       setAppLocale(catalan);
-      expect(notice?.text, 'Horari encara no publicat per a aquest dia');
+      expect(notice?.text, 'Horari encara no publicat per a este dia');
     });
   });
 

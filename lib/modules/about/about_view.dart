@@ -103,7 +103,7 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// Idioma del móvil, Español, Català. The language names stay in their own language.
+/// Idioma del móvil, Español, Valencià. The language names stay in their own language.
 class _LanguagePicker extends StatelessWidget {
   const _LanguagePicker();
 
@@ -114,7 +114,7 @@ class _LanguagePicker extends StatelessWidget {
     final labels = {
       AppLanguage.system: l10n.languageSystem,
       AppLanguage.es: 'Español',
-      AppLanguage.ca: 'Català',
+      AppLanguage.ca: 'Valencià',
     };
     return Obx(
       () => RadioGroup<AppLanguage>(

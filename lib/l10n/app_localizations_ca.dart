@@ -9,10 +9,10 @@ class AppLocalizationsCa extends AppLocalizations {
   AppLocalizationsCa([String locale = 'ca']) : super(locale);
 
   @override
-  String get retry => 'Torna-ho a provar';
+  String get retry => 'Tornar a intentar-ho';
 
   @override
-  String get cancel => 'Cancel·la';
+  String get cancel => 'Cancel·lar';
 
   @override
   String get loadingTimetables => 'Carregant horaris…';
@@ -21,7 +21,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get timetablesFailed => 'No s\'han pogut carregar els horaris';
 
   @override
-  String get noMoreTrainsToday => 'Avui no hi ha més trens';
+  String get noMoreTrainsToday => 'Hui no hi ha més trens';
 
   @override
   String get tomorrowTag => 'demà';
@@ -55,10 +55,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get addTrip => 'Afegir trajecte';
 
   @override
-  String get highlightLearned => 'Normalment el mires aquí';
+  String get highlightLearned => 'El sols mirar ací';
 
   @override
-  String get highlightNear => 'A prop teu';
+  String get highlightNear => 'Prop de tu';
 
   @override
   String get deleteTripText => 'S\'eliminaran els dos sentits del trajecte.';
@@ -67,11 +67,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get deleteTrip => 'Eliminar trajecte';
 
   @override
-  String get locationPromptTitle => 'Destacar el trajecte segons on et trobes';
+  String get locationPromptTitle => 'Destacar el trajecte segons on estigues';
 
   @override
   String get locationPromptText =>
-      'Usa la ubicació aproximada per a posar primer la targeta que t\'interessa. La ubicació es queda al mòbil.';
+      'Usa la teua ubicació aproximada per a posar primer la targeta que t\'interessa. La ubicació no ix del mòbil.';
 
   @override
   String get notNow => 'Ara no';
@@ -87,10 +87,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get emptyText =>
-      'Guarda el teu viatge habitual i en obrir l\'app veuràs els pròxims trens.';
+      'Guarda el teu viatge habitual i voràs els pròxims trens només obrir l\'app.';
 
   @override
-  String get tripAlreadySaved => 'Aquest trajecte ja estava guardat';
+  String get tripAlreadySaved => 'Este trajecte ja estava guardat';
 
   @override
   String get pickHomeTitle => 'Quina és la teua parada de casa?';
@@ -104,36 +104,36 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get addFavoriteTitle => 'Afegir estació preferida';
+  String get addFavoriteTitle => 'Afegir estació favorita';
 
   @override
-  String get favoriteAlreadySaved => 'Aquesta estació ja estava guardada';
+  String get favoriteAlreadySaved => 'Esta estació ja estava guardada';
 
   @override
-  String get pickOriginTitle => 'Des d\'on surts?';
+  String get pickOriginTitle => 'Des d\'on ixes?';
 
   @override
-  String get pickDestinationTitle => 'On vas?';
+  String get pickDestinationTitle => 'A on vas?';
 
   @override
   String get stopsFailed => 'No s\'ha pogut carregar la llista de parades';
 
   @override
-  String get alreadyAtHome => 'Ja estàs a la teua parada de casa';
+  String get alreadyAtHome => 'Ja estàs en la teua parada de casa';
 
   @override
   String alreadyAt(String station) {
-    return 'Ja estàs a $station';
+    return 'Ja estàs en $station';
   }
 
   @override
   String get turnOnLocation => 'Activa la ubicació del mòbil';
 
   @override
-  String get allowLocation => 'Permet la ubicació en la configuració del mòbil';
+  String get allowLocation => 'Permet la ubicació en els ajustos del mòbil';
 
   @override
-  String get locationFailed => 'No s\'ha pogut obtenir la teua ubicació';
+  String get locationFailed => 'No s\'ha pogut obtindre la teua ubicació';
 
   @override
   String get addStation => 'Afegir estació';
@@ -142,7 +142,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get goToStop => 'Anar a una parada';
 
   @override
-  String get favoriteStations => 'Estacions preferides';
+  String get favoriteStations => 'Estacions favorites';
 
   @override
   String get takeMeHome => 'Porta\'m a casa';
@@ -154,7 +154,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get fromNearestStop => 'Des de la parada més pròxima a tu';
 
   @override
-  String get pickNearbyOriginTitle => 'Des de quina parada surts?';
+  String get pickNearbyOriginTitle => 'Des de quina parada ixes?';
 
   @override
   String removeStation(String station) {
@@ -177,7 +177,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get origin => 'Origen';
 
   @override
-  String get destination => 'Destinació';
+  String get destination => 'Destí';
 
   @override
   String get swap => 'Intercanviar';
@@ -186,10 +186,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get seeTimetables => 'Veure horaris';
 
   @override
-  String get chooseStation => 'Tria una estació';
+  String get chooseStation => 'Tria estació';
 
   @override
-  String get searchStation => 'Cercar estació';
+  String get searchStation => 'Buscar estació';
 
   @override
   String get stationsFailed =>
@@ -205,13 +205,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get removeFromHome => 'Llevar d\'Inici';
 
   @override
-  String get saveToHome => 'Guardar a Inici';
+  String get saveToHome => 'Guardar en Inici';
 
   @override
   String get reverse => 'Canviar el sentit';
 
   @override
-  String get today => 'Avui';
+  String get today => 'Hui';
 
   @override
   String get tomorrow => 'Demà';
@@ -223,7 +223,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get pickDay => 'Tria un dia';
 
   @override
-  String get noTrainsThisDay => 'No hi ha trens aquest dia.';
+  String get noTrainsThisDay => 'No hi ha trens este dia.';
 
   @override
   String tripMinutes(int minutes) {
@@ -236,7 +236,7 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get timesFromThere => '. Les hores són de sortida des d\'allà.';
+  String get timesFromThere => '. Les hores són d\'eixida des d\'allí.';
 
   @override
   String get withChange => 'Amb transbord.';
@@ -245,7 +245,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get tripRemovedFromHome => 'Trajecte llevat d\'Inici';
 
   @override
-  String get tripSavedToHome => 'Trajecte guardat a Inici';
+  String get tripSavedToHome => 'Trajecte guardat en Inici';
 
   @override
   String get routeFastest => 'Més ràpida';
@@ -258,30 +258,29 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String walkStart(String station, int minutes) {
-    return 'Camina fins a $station, $minutes min';
+    return 'Ves a peu fins a $station, $minutes min';
   }
 
   @override
   String changeAt(String station) {
-    return 'Transbord a $station';
+    return 'Transbord en $station';
   }
 
   @override
   String changeWalk(String from, String station, int minutes) {
-    return 'Baixa a $from i camina fins a $station, $minutes min';
+    return 'Baixa en $from i ves a peu fins a $station, $minutes min';
   }
 
   @override
   String walkEnd(String station, int minutes) {
-    return 'Baixa a $station i continua a peu, $minutes min';
+    return 'Baixa en $station i seguix a peu, $minutes min';
   }
 
   @override
-  String get noticeNoRoute => 'No hi ha horaris per a aquest trajecte';
+  String get noticeNoRoute => 'Sense horaris per a este trajecte';
 
   @override
-  String get noticeDateNotCovered =>
-      'Horari encara no publicat per a aquest dia';
+  String get noticeDateNotCovered => 'Horari encara no publicat per a este dia';
 
   @override
   String get noticesOverline => 'Avisos';
@@ -310,7 +309,7 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get seeOnMetrovalencia => 'Veure a metrovalencia.es';
+  String get seeOnMetrovalencia => 'Veure en metrovalencia.es';
 
   @override
   String get categoryIncident => 'Incidència';
@@ -325,7 +324,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get categoryEnvironment => 'Mediambiental';
 
   @override
-  String get categorySpecialService => 'Servei especial';
+  String get categorySpecialService => 'Servici especial';
 
   @override
   String get categoryOther => 'Avís';
@@ -340,7 +339,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get napText =>
-      'Dades del Punt d\'Accés Nacional de transport (NAP), tractades per aquesta app. Powered by MITRAMS';
+      'Dades del Punt d\'Accés Nacional de transport (NAP), tractades per esta app. Powered by MITRAMS';
 
   @override
   String feedUpdated(String date) {
@@ -367,17 +366,17 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String inMinutes(int minutes) {
-    return 'd\'aquí a $minutes min';
+    return 'en $minutes min';
   }
 
   @override
   String inHours(int hours) {
-    return 'd\'aquí a $hours h';
+    return 'en $hours h';
   }
 
   @override
   String inHoursMinutes(int hours, int minutes) {
-    return 'd\'aquí a $hours h $minutes min';
+    return 'en $hours h $minutes min';
   }
 
   @override

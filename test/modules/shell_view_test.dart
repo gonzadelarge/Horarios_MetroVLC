@@ -261,15 +261,15 @@ void main() {
       expect(find.text('Incidències'), findsOneWidget);
     });
 
-    testWidgets('"Acerca de" switches to Català and back to the phone language', (tester) async {
+    testWidgets('"Acerca de" switches to Valencià and back to the phone language', (tester) async {
       await pumpApp(tester, trips: [trip]);
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Acerca de'));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Català'));
+      await tester.ensureVisible(find.text('Valencià'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Català'));
+      await tester.tap(find.text('Valencià'));
       await tester.pumpAndSettle();
 
       expect(find.text('Quant a'), findsOneWidget);
