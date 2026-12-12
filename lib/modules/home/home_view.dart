@@ -42,8 +42,9 @@ class HomeView extends GetView<HomeController> {
                   SliverFillRemaining(hasScrollBody: false, child: _EmptyState(onAdd: controller.addTrip))
                 else
                   SliverPadding(
-                    // Bottom space so the floating button does not cover the last card.
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 162),
+                    // Bottom space so the floating buttons do not cover the last card: their
+                    // column (40 + 10 + 40 + 10 + 56) and the 16 px margin, plus 24 px of air.
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 196),
                     sliver: SliverList.separated(
                       itemCount: trips.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 28),
