@@ -13,8 +13,8 @@ import '../home_controller.dart';
 import 'departures.dart';
 import '../../../l10n/l10n.dart';
 
-/// Floating buttons of Inicio: favourite stations and "Llévame a casa".
-/// Long press on the second one changes the station marked as casa.
+/// Floating buttons of Inicio, from the bottom: "Llévame a casa", "Ir a una parada" and
+/// favourite stations. Long press on casa changes the station marked as casa.
 class GoToButtons extends GetView<GoToController> {
   const GoToButtons({super.key});
 
@@ -46,24 +46,9 @@ class GoToButtons extends GetView<GoToController> {
                 const SizedBox(height: 8),
               ],
             ],
-            // "Ir a una parada": the same size and shape as "Llévame a casa", in the
-            // quiet colours of the star button.
-            FloatingActionButton(
-              heroTag: 'go_to',
-              tooltip: l10n.goToStop,
-              onPressed: () => _goToAny(context),
-              backgroundColor: t.surface,
-              foregroundColor: t.text,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: t.border),
-              ),
-              child: searchingOther
-                  ? _Spinner(color: t.text)
-                  : Transform.rotate(angle: pi / 4, child: const Icon(Icons.navigation_rounded)),
-            ),
-            const SizedBox(height: 10),
-            Row(
+            // One column at the right edge, from the bottom: casa, "Ir a una parada",
+            // favourite stations. The two upper ones are small and round, centred over casa.
+            Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 FloatingActionButton.small(
@@ -77,7 +62,19 @@ class GoToButtons extends GetView<GoToController> {
                       ? _Spinner(color: t.text)
                       : Icon(controller.favoritesOpen.value ? Icons.close_rounded : Icons.star_rounded),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(height: 10),
+                FloatingActionButton.small(
+                  heroTag: 'go_to',
+                  tooltip: l10n.goToStop,
+                  onPressed: () => _goToAny(context),
+                  backgroundColor: t.surface,
+                  foregroundColor: t.text,
+                  shape: CircleBorder(side: BorderSide(color: t.border)),
+                  child: searchingOther
+                      ? _Spinner(color: t.text)
+                      : Transform.rotate(angle: pi / 4, child: const Icon(Icons.navigation_rounded)),
+                ),
+                const SizedBox(height: 10),
                 // The FAB's own tooltip would take the long press: a tooltip that never opens
                 // keeps the name for screen readers and lets the long press change casa.
                 GestureDetector(
@@ -88,8 +85,9 @@ class GoToButtons extends GetView<GoToController> {
                     child: FloatingActionButton(
                       heroTag: 'home',
                       onPressed: () => _goHome(context),
-                      backgroundColor: t.accent,
-                      foregroundColor: t.onAccent,
+                      // Neutral grey while no station is marked as casa: the first tap asks for one.
+                      backgroundColor: homeId == null ? t.faint : t.accent,
+                      foregroundColor: homeId == null ? t.text : t.onAccent,
                       child: searching != null && searching == homeId
                           ? _Spinner(color: t.onAccent)
                           : const Icon(Icons.home_rounded),
