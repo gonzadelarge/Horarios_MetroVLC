@@ -12,8 +12,37 @@ import '../../data/repositories/favorites_repository.dart';
 import '../../data/repositories/timetable_repository.dart';
 import '../../data/services/connections.dart';
 import '../../shared/messages.dart';
+import '../../shared/route_steps.dart';
 import '../../shared/timetable_notice.dart';
 import '../../l10n/l10n.dart';
+
+/// One row of the day list: a train, the band where the next day starts, or a note.
+class DayRow {
+  const DayRow.train(this.index, Departure this.train, DayTimetable this.day)
+      : divider = null,
+        note = null;
+  const DayRow.divider(DateTime this.divider)
+      : index = -1,
+        train = null,
+        day = null,
+        note = null;
+  const DayRow.note(String this.note)
+      : index = -1,
+        train = null,
+        day = null,
+        divider = null;
+
+  /// Position among the trains of the list, -1 for other rows.
+  final int index;
+  final Departure? train;
+
+  /// The timetable the train belongs to: its route and changes.
+  final DayTimetable? day;
+
+  /// The date that starts below this band.
+  final DateTime? divider;
+  final String? note;
+}
 
 class DayViewController extends GetxController {
   DayViewController(TripDirection initial, this._timetables, this._favorites, this._clock)
@@ -24,6 +53,9 @@ class DayViewController extends GetxController {
 
   /// Height of one step of an open row's trip.
   static const stepExtent = 24.0;
+
+  /// Height of a note row.
+  static const dividerExtent = 44.0;
 
   /// How far ahead the date picker goes.
   static const maxDaysAhead = 60;
@@ -63,18 +95,81 @@ class DayViewController extends GetxController {
   DateTime get lastSelectableDay => DateTime(today.year, today.month, today.day + maxDaysAhead);
   bool get isToday => date.value == today;
 
-  /// Index of the next train, or -1 when all trains of the shown day have left.
+  /// Today and tomorrow are one list, with a band where tomorrow starts: a train at
+  /// 00:08 is not hidden behind the "Mañana" button. The two buttons only scroll it.
+  bool get twoDays => isToday;
+
+  /// The day button that matches the part of the list on screen.
+  final shownDay = Rx<DateTime>(DateTime(0));
+
+  /// Every train of the list, in time order, with the timetable it comes from.
+  List<(Departure, DayTimetable)> get trains {
+    final first = timetable.value;
+    if (first == null) return const [];
+    final second = twoDays ? nextDay.value : null;
+    final seen = <Departure>{};
+    return [
+      for (final day in [first, ?second])
+        for (final train in day.departures)
+          if (seen.add(train)) (train, day),
+    ]..sort((a, b) => Departure.compare(a.$1, b.$1));
+  }
+
+  /// The list as shown: trains, and with [twoDays] the band where tomorrow starts.
+  List<DayRow> get rows {
+    final all = trains;
+    final result = <DayRow>[];
+    var divided = !twoDays;
+    for (final (i, (train, day)) in all.indexed) {
+      if (!divided && dateOnly(train.at).isAfter(date.value)) {
+        result.add(DayRow.divider(tomorrow));
+        divided = true;
+      }
+      result.add(DayRow.train(i, train, day));
+    }
+    if (!divided) {
+      result.add(DayRow.divider(tomorrow));
+      final next = nextDay.value;
+      if (next != null && next.departures.isEmpty) result.add(DayRow.note(l10n.noTrainsThisDay));
+      if (next == null && nextDayNotice.value != null) result.add(DayRow.note('${nextDayNotice.value!.text}.'));
+    }
+    return result;
+  }
+
+  /// Why tomorrow has no timetable, when the API says so.
+  final nextDayNotice = Rxn<TimetableNotice>();
+
+  /// Index of the next train among [trains], or -1 when all of them have left.
   int get nextIndex {
-    final departures = timetable.value?.departures ?? const [];
     final n = now.value;
     final from = DateTime(n.year, n.month, n.day, n.hour, n.minute);
-    return departures.indexWhere((d) => !d.at.isBefore(from));
+    return trains.indexWhere((t) => !t.$1.at.isBefore(from));
   }
 
   /// The trains to take at each change, for each departure.
   Map<Departure, List<Departure>> get connections {
-    final departures = timetable.value?.departures ?? const <Departure>[];
+    final departures = [for (final (train, _) in trains) train];
     return findConnections(departures, [timetable.value, nextDay.value]);
+  }
+
+  /// Height of [row] in the list.
+  double extentOf(DayRow row, Set<int> open, Map<Departure, List<Departure>> connections) {
+    final train = row.train;
+    if (train == null) return row.divider != null ? rowExtent : dividerExtent;
+    if (!open.contains(row.index)) return rowExtent;
+    final steps = RouteSteps.count(row.day!.tripRoute, (connections[train] ?? const []).length);
+    return rowExtent + steps * stepExtent + 12;
+  }
+
+  /// Distance from the top of the list to the row at [rowIndex].
+  double offsetOf(List<DayRow> list, int rowIndex) {
+    final o = open.toSet();
+    final c = connections;
+    var offset = 0.0;
+    for (final row in list.take(rowIndex)) {
+      offset += extentOf(row, o, c);
+    }
+    return offset;
   }
 
   FavoriteTrip get _trip {
@@ -87,6 +182,8 @@ class DayViewController extends GetxController {
     super.onInit();
     now = _clock.now().obs;
     date = today.obs;
+    shownDay.value = today;
+    scroll.addListener(_followScroll);
     _ticker = Timer.periodic(const Duration(seconds: 20), (_) => now.value = _clock.now());
     _updateSaved();
     load();
@@ -99,10 +196,22 @@ class DayViewController extends GetxController {
     super.onClose();
   }
 
+  /// Hoy and Mañana scroll the two-day list; any other day loads that day alone.
   void selectDate(DateTime day) {
     final d = dateOnly(day);
+    if (d == today || d == tomorrow) {
+      shownDay.value = d;
+      if (isToday) {
+        _scrollTo(d, animate: true);
+        return;
+      }
+      date.value = today;
+      load(focus: d);
+      return;
+    }
     if (d == date.value) return;
     date.value = d;
+    shownDay.value = d;
     load();
   }
 
@@ -130,8 +239,11 @@ class DayViewController extends GetxController {
     _updateSaved();
   }
 
-  Future<void> load({bool force = false}) async {
+  /// [focus] is the day the list scrolls to once loaded: today's next train or the
+  /// start of tomorrow.
+  Future<void> load({bool force = false, DateTime? focus}) async {
     final request = ++_requestId;
+    final target = focus ?? shownDay.value;
     final d = direction.value;
     final day = date.value;
     final choice = route.value;
@@ -142,18 +254,25 @@ class DayViewController extends GetxController {
     final hadCache = timetable.value != null;
     failed.value = false;
     notice.value = null;
+    nextDayNotice.value = null;
     loading.value = true;
-    if (hadCache && !force) _scrollToNext();
+    if (hadCache && !force) _scrollTo(target);
 
     try {
       final result = await _timetables.get(d.originId, d.destinationId, day, route: choice, force: force);
       if (request != _requestId) return;
       timetable.value = result;
       // Do not move the list again if the user is already looking at it.
-      if (!hadCache) _scrollToNext();
-      if (result.connections.isNotEmpty) {
-        final next = await _timetables.get(d.originId, d.destinationId, following, route: choice, force: force);
-        if (request == _requestId) nextDay.value = next;
+      if (!hadCache && target == day) _scrollTo(target);
+      // Tomorrow is part of the list from today, and a late train can connect after midnight.
+      if (twoDays || result.connections.isNotEmpty) {
+        try {
+          final next = await _timetables.get(d.originId, d.destinationId, following, route: choice, force: force);
+          if (request == _requestId) nextDay.value = next;
+        } catch (e) {
+          if (request == _requestId && nextDay.value == null) nextDayNotice.value = TimetableNotice.of(e);
+        }
+        if (request == _requestId && !hadCache && target != day) _scrollTo(target);
       }
     } catch (e) {
       if (request != _requestId) return;
@@ -168,13 +287,45 @@ class DayViewController extends GetxController {
 
   void _updateSaved() => saved.value = _favorites.contains(_trip.id);
 
-  void _scrollToNext() {
+  /// Today: the next train, with two past trains above it. Tomorrow: its band at the top.
+  void _scrollTo(DateTime day, {bool animate = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!scroll.hasClients) return;
-      final index = isToday ? max(nextIndex, 0) : 0;
-      // Keep two past trains visible above the next one.
-      final target = max(0, index - 2) * rowExtent;
-      scroll.jumpTo(min(target, scroll.position.maxScrollExtent));
+      final list = rows;
+      double target;
+      if (twoDays && day == tomorrow) {
+        final band = list.indexWhere((r) => r.divider != null);
+        target = band == -1 ? scroll.position.maxScrollExtent : offsetOf(list, band);
+      } else {
+        final next = isToday ? max(nextIndex, 0) : 0;
+        final row = list.indexWhere((r) => r.index == max(0, next - 2));
+        target = row == -1 ? 0 : offsetOf(list, row);
+      }
+      target = min(target, scroll.position.maxScrollExtent);
+      _following = false;
+      if (animate) {
+        scroll
+            .animateTo(target, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic)
+            .whenComplete(() => _following = true);
+      } else {
+        scroll.jumpTo(target);
+        _following = true;
+      }
     });
+  }
+
+  /// False while the list moves to a day the user picked, so the buttons do not flicker.
+  bool _following = true;
+
+  /// Marks Mañana once its band is in the upper part of the screen, Hoy otherwise.
+  void _followScroll() {
+    if (!_following || !twoDays || !scroll.hasClients) return;
+    final list = rows;
+    final band = list.indexWhere((r) => r.divider != null);
+    if (band == -1) return;
+    final position = scroll.position;
+    final atEnd = position.pixels >= position.maxScrollExtent - 1;
+    final past = offsetOf(list, band) <= position.pixels + position.viewportDimension * 0.4;
+    shownDay.value = past || (atEnd && shownDay.value == tomorrow) ? tomorrow : today;
   }
 }

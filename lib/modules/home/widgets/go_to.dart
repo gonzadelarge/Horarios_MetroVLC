@@ -72,7 +72,12 @@ class GoToButtons extends GetView<GoToController> {
                   shape: CircleBorder(side: BorderSide(color: t.border)),
                   child: searchingOther
                       ? _Spinner(color: t.text)
-                      : Transform.rotate(angle: pi / 4, child: const Icon(Icons.navigation_rounded)),
+                      // Turned 45°, the arrow's shape sits about 2 px low and left in its
+                      // box: move it back so it looks centred in the round button.
+                      : Transform.translate(
+                          offset: const Offset(1.5, -1.5),
+                          child: Transform.rotate(angle: pi / 4, child: const Icon(Icons.navigation_rounded)),
+                        ),
                 ),
                 const SizedBox(height: 10),
                 // The FAB's own tooltip would take the long press: a tooltip that never opens

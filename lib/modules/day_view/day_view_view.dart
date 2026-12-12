@@ -70,7 +70,8 @@ class DayViewView extends GetView<DayViewController> {
               final today = controller.today;
               final tomorrow = controller.tomorrow;
               final date = controller.date.value;
-              final other = date != today && date != tomorrow;
+              final other = !controller.twoDays;
+              final shown = controller.shownDay.value;
               return Row(
                 children: [
                   Expanded(
@@ -81,7 +82,7 @@ class DayViewView extends GetView<DayViewController> {
                         ButtonSegment(value: today, label: Text(l10n.today)),
                         ButtonSegment(value: tomorrow, label: Text(l10n.tomorrow)),
                       ],
-                      selected: other ? {} : {date},
+                      selected: other ? {} : {shown},
                       onSelectionChanged: (s) {
                         if (s.isNotEmpty) controller.selectDate(s.first);
                       },
@@ -119,9 +120,10 @@ class DayViewView extends GetView<DayViewController> {
     final timetable = controller.timetable.value;
     final now = controller.now.value;
     final isToday = controller.isToday;
-    final nextIndex = isToday ? controller.nextIndex : 0;
-    // Read this so Obx rebuilds when the next day (for connections) arrives.
+    // Read these so Obx rebuilds when tomorrow arrives.
     controller.nextDay.value;
+    controller.nextDayNotice.value;
+    final nextIndex = isToday ? controller.nextIndex : 0;
     final connections = controller.connections;
     final open = controller.open.toSet();
 
@@ -136,26 +138,26 @@ class DayViewView extends GetView<DayViewController> {
       }
       return const Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)));
     }
-    if (timetable.departures.isEmpty) {
+    if (timetable.departures.isEmpty && !controller.twoDays) {
       return _Message(text: l10n.noTrainsThisDay);
     }
-    final route = timetable.tripRoute;
+    final rows = controller.rows;
 
     return RefreshIndicator(
       onRefresh: () => controller.load(force: true),
       child: ListView.builder(
         controller: controller.scroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        itemExtentBuilder: (i, _) {
-          if (i >= timetable.departures.length) return null;
-          if (!open.contains(i)) return DayViewController.rowExtent;
-          final steps = RouteSteps.count(route, (connections[timetable.departures[i]] ?? const []).length);
-          return DayViewController.rowExtent + steps * DayViewController.stepExtent + 12;
-        },
+        itemExtentBuilder: (i, _) => i < rows.length ? controller.extentOf(rows[i], open, connections) : null,
         padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
-        itemCount: timetable.departures.length,
-        itemBuilder: (context, i) {
-          final train = timetable.departures[i];
+        itemCount: rows.length,
+        itemBuilder: (context, r) {
+          final row = rows[r];
+          final train = row.train;
+          if (row.divider != null) return _DayBand(day: row.divider!);
+          if (train == null) return _Note(text: row.note!);
+          final i = row.index;
+          final route = row.day!.tripRoute;
           final past = isToday && (nextIndex == -1 || i < nextIndex);
           return _Row(
             train: train,
@@ -170,6 +172,56 @@ class DayViewView extends GetView<DayViewController> {
           );
         },
       ),
+    );
+  }
+}
+
+/// The row where the next day starts in the two-day list: "Mañana · dom 13/12". As tall
+/// as a train row and with the same bottom line, on a light grey background.
+class _DayBand extends StatelessWidget {
+  const _DayBand({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Container(
+      height: DayViewController.rowExtent,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      alignment: Alignment.centerLeft,
+      decoration: BoxDecoration(
+        color: Color.lerp(t.background, t.border, 0.7),
+        border: Border(bottom: BorderSide(color: t.border)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.nights_stay_outlined, size: 16, color: t.muted),
+          const SizedBox(width: 8),
+          Text(
+            '${l10n.tomorrow} · ${formatWeekdayShort(day)} ${day.day}/${day.month}',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.2, color: t.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A short note in the list, such as "No hay trenes este día." under tomorrow's band.
+class _Note extends StatelessWidget {
+  const _Note({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Container(
+      height: DayViewController.dividerExtent,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      alignment: Alignment.centerLeft,
+      child: Text(text, style: TextStyle(color: t.muted)),
     );
   }
 }

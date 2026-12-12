@@ -386,6 +386,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the day view lists today and tomorrow together; Mañana scrolls to its band', (tester) async {
+    await pumpApp(tester);
+    await tester.pumpAndSettle();
+
+    Get.toNamed(
+      Routes.dayView,
+      arguments: const TripDirection(originId: 1, originName: 'Aragón', destinationId: 2, destinationName: 'Colón'),
+    );
+    await tester.pumpAndSettle();
+
+    final controller = Get.find<DayViewController>();
+    expect(controller.nextDay.value, isNotNull);
+    expect(controller.rows.where((r) => r.divider != null), hasLength(1));
+    expect(controller.shownDay.value, controller.today);
+    final before = controller.scroll.offset;
+
+    await tester.tap(find.text('Mañana'));
+    await tester.pumpAndSettle();
+
+    expect(controller.date.value, controller.today, reason: 'no new day is loaded');
+    expect(controller.shownDay.value, controller.tomorrow);
+    expect(controller.scroll.offset, greaterThan(before));
+    expect(find.textContaining('Mañana ·'), findsOneWidget);
+
+    await tester.tap(find.text('Hoy'));
+    await tester.pumpAndSettle();
+    expect(controller.shownDay.value, controller.today);
+    expect(controller.scroll.offset, before);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the day view switches between the fastest route and fewer changes', (tester) async {
     await pumpApp(tester, timetableFile: 'timetable_benimaclet_cid_fastest.json');
     fakeApi.fewestFile = 'timetable_benimaclet_cid_fewest.json';
