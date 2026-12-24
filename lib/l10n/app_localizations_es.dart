@@ -49,7 +49,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get incidents => 'Incidencias';
 
   @override
-  String get about => 'Acerca de';
+  String get about => 'Información';
 
   @override
   String get addTrip => 'Añadir trayecto';
@@ -397,4 +397,147 @@ class AppLocalizationsEs extends AppLocalizations {
   String dayLong(String weekday, int day, String month) {
     return '$weekday, $day $month';
   }
+
+  @override
+  String get guide => 'Guía de uso';
+
+  @override
+  String get suggestions => 'Buzón de sugerencias';
+
+  @override
+  String get seeGuide => 'Ver la guía';
+
+  @override
+  String get gotIt => 'Entendido';
+
+  @override
+  String newsTitle(String version) {
+    return 'Novedades de la versión $version';
+  }
+
+  @override
+  String get newsSuggestions =>
+      'Cuéntanos qué falla o qué echas en falta. Está en \"Información\".';
+
+  @override
+  String get newsGuide =>
+      'Lo que puedes hacer con la app. También en \"Información\".';
+
+  @override
+  String get newsChristmasTitle => 'Horarios de Navidad';
+
+  @override
+  String get newsChristmas => 'Con los trenes de la noche de Fin de Año.';
+
+  @override
+  String get newsFiraTitle => 'Fira València';
+
+  @override
+  String get newsFira =>
+      'Trenes de la línea 4 del 26 de diciembre al 4 de enero.';
+
+  @override
+  String get newsImprovementsTitle => 'Mejoras';
+
+  @override
+  String get newsImprovements => 'En el servidor y en la app.';
+
+  @override
+  String get guideTripsTitle => 'Guarda tus trayectos';
+
+  @override
+  String get guideTrips =>
+      'Pulsa + en Inicio y elige origen y destino. Verás los próximos trenes en los dos sentidos. Para quitar un trayecto, pulsa la x de su tarjeta.';
+
+  @override
+  String get guideHome =>
+      'El botón de la casa busca la estación más cercana y te muestra los trenes hacia casa. La primera vez eliges tu parada. Para cambiarla, mantén pulsado el botón.';
+
+  @override
+  String get guideGoTo =>
+      'Pulsa el botón de la flecha y elige a qué parada vas. La app usa tu ubicación para buscar la estación más cercana y te muestra los trenes desde allí.';
+
+  @override
+  String get guideFavorites =>
+      'El botón de la estrella guarda hasta 3 estaciones. Pulsa una para ver los trenes desde la estación más cercana a ti.';
+
+  @override
+  String get guideDayTitle => 'Horario completo';
+
+  @override
+  String get guideDay =>
+      'Pulsa una tarjeta de Inicio para ver todos los trenes de hoy y de mañana, o elige otro día. En la pestaña Horarios puedes consultar cualquier trayecto sin guardarlo.';
+
+  @override
+  String get guideChangesTitle => 'Transbordos';
+
+  @override
+  String get guideChanges =>
+      'En el horario completo, pulsa un tren para ver cada transbordo. Si hay otra ruta, el icono de arriba te deja elegir entre la más rápida y la de menos transbordos.';
+
+  @override
+  String get guideIncidents =>
+      'Los avisos de metrovalencia.es. El número del icono indica cuántos no has visto.';
+
+  @override
+  String get guideLocationTitle => 'Ubicación';
+
+  @override
+  String get guideLocation =>
+      'Si la activas, Inicio pone primero el trayecto que te interesa según dónde estés. También la usan los botones de la casa, la flecha y la estrella para saber desde qué estación sales. La ubicación no sale del móvil.';
+
+  @override
+  String get guideOfflineTitle => 'Sin conexión';
+
+  @override
+  String get guideOffline =>
+      'Los horarios que ya has consultado se quedan guardados en el móvil. Son horarios programados y pueden variar.';
+
+  @override
+  String get suggestionIntro =>
+      'Cuéntanos qué falla o qué echas en falta en la app.';
+
+  @override
+  String get suggestionName => 'Nombre';
+
+  @override
+  String get suggestionEmail => 'Correo electrónico';
+
+  @override
+  String get suggestionText => 'Mensaje';
+
+  @override
+  String get suggestionNameMissing => 'Escribe tu nombre';
+
+  @override
+  String get suggestionEmailWrong => 'Escribe un correo válido';
+
+  @override
+  String get suggestionTextMissing => 'Escribe tu mensaje';
+
+  @override
+  String get suggestionPrivacy =>
+      'Usaremos tu nombre y tu correo solo para gestionar tu mensaje y responderte. Se borran a los 3 meses, o antes si nos lo pides.';
+
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+
+  @override
+  String get suggestionSend => 'Enviar';
+
+  @override
+  String get suggestionSending => 'Enviando…';
+
+  @override
+  String get suggestionSent => 'Mensaje enviado. Gracias.';
+
+  @override
+  String get suggestionFailed => 'No se pudo enviar. Inténtalo de nuevo.';
+
+  @override
+  String get suggestionInvalid => 'Revisa el correo y el mensaje';
+
+  @override
+  String get suggestionTooMany =>
+      'Hay demasiados mensajes ahora. Inténtalo más tarde.';
 }

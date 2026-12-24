@@ -25,6 +25,9 @@ class FakeApi {
   /// When set, `/v2/incidents` lists one more notice with this title.
   String? extraIncident;
 
+  /// Status that `POST /v2/suggestions` answers.
+  int suggestionStatus = 201;
+
   /// Any request fails as if offline.
   bool down = false;
 
@@ -53,6 +56,9 @@ class FakeApi {
         ..['destinationId'] = int.parse(q['to']!)
         ..['date'] = q['date'];
       return _json(jsonEncode(body));
+    }
+    if (path == '/v2/suggestions' && request.method == 'POST') {
+      return http.Response(suggestionStatus == 201 ? '{"ok":true}' : '{"error":"x"}', suggestionStatus);
     }
     return http.Response('{"error":"not_found"}', 404);
   });

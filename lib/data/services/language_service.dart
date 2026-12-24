@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import '../../l10n/l10n.dart';
 import '../storage/local_store.dart';
 
-/// The language picked in "Acerca de". [system] follows the phone.
+/// The language picked in "Información". [system] follows the phone.
 enum AppLanguage {
   system,
   es,

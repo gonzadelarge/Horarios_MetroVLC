@@ -28,7 +28,7 @@ void main() {
       expect(resolveLocale(AppLanguage.system, const []), spanish);
     });
 
-    test('a choice in "Acerca de" wins over the phone', () {
+    test('a choice in "Información" wins over the phone', () {
       expect(resolveLocale(AppLanguage.es, const [ca]), spanish);
       expect(resolveLocale(AppLanguage.ca, const [es]), catalan);
     });

@@ -1,3 +1,4 @@
+import '../../app/app_info.dart';
 import '../../core/clock.dart';
 import '../../core/text_normalize.dart';
 import '../api/metro_api.dart';
@@ -24,12 +25,13 @@ class StationRepository {
   /// GTFS feed date of the cached list, "2026-11-24". Null before the first download.
   String? feedDate() => _store.read<Map<String, dynamic>>(_key)?['feedDate'] as String?;
 
-  /// Returns the cached list while it is fresh. Downloads it otherwise. If the
+  /// Returns the cached list while it is fresh: under [maxAge] old and saved by this
+  /// version of the app, so an update brings new stations. Downloads it otherwise. If the
   /// download fails and an old list exists, the old list is returned.
   Future<List<Station>> getStations({bool force = false}) async {
     final entry = _store.read<Map<String, dynamic>>(_key);
     final fetchedAt = entry == null ? null : DateTime.parse(entry['fetchedAt'] as String);
-    final fresh = fetchedAt != null && _clock.now().difference(fetchedAt) < maxAge;
+    final fresh = fetchedAt != null && entry?['appVersion'] == appVersion && _clock.now().difference(fetchedAt) < maxAge;
     if (fresh && !force) return cached();
 
     try {
@@ -39,6 +41,7 @@ class StationRepository {
         ..sort((a, b) => normalizeForSearch(a.name).compareTo(normalizeForSearch(b.name)));
       await _store.write(_key, {
         'fetchedAt': _clock.now().toIso8601String(),
+        'appVersion': appVersion,
         'feedDate': answer.feedDate,
         'items': stations.map((s) => s.toJson()).toList(),
       });

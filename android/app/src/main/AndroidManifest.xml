@@ -41,7 +41,7 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
-        <!-- url_launcher: links in Incidencias and "Acerca de" open in the browser. -->
+        <!-- url_launcher: links in Incidencias and "Informacion" open in the browser. -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>

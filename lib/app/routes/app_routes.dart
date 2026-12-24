@@ -4,4 +4,6 @@ abstract class Routes {
   static const dayView = '/day';
   static const stationPicker = '/station';
   static const about = '/about';
+  static const guide = '/guide';
+  static const suggestions = '/suggestions';
 }

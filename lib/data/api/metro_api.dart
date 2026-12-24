@@ -123,12 +123,37 @@ class MetroApi {
     }
   }
 
-  Future<Object?> _get(String path, [Map<String, String>? query]) async {
+  /// Sends a message of the suggestion box. Sending the same one again is safe: the API
+  /// stores it once. Status 429 means too many messages, 400 a field it does not accept.
+  Future<void> sendSuggestion({
+    required String name,
+    required String email,
+    required String text,
+    required String appVersion,
+  }) async {
+    final body = jsonEncode({'name': name, 'email': email, 'text': text, 'appVersion': appVersion});
+    await _send(
+      '/v2/suggestions',
+      null,
+      (url, headers) => _client.post(url, headers: {...headers, 'Content-Type': 'application/json'}, body: body),
+      expected: 201,
+    );
+  }
+
+  Future<Object?> _get(String path, [Map<String, String>? query]) =>
+      _send(path, query, (url, headers) => _client.get(url, headers: headers));
+
+  Future<Object?> _send(
+    String path,
+    Map<String, String>? query,
+    Future<http.Response> Function(Uri url, Map<String, String> headers) request, {
+    int expected = 200,
+  }) async {
     if (!enabled) throw MetroApiException('API not configured');
     final url = Uri.parse(_base).resolve(path).replace(queryParameters: query);
     final http.Response response;
     try {
-      response = await _client.get(url, headers: {
+      response = await request(url, {
         'Accept': 'application/json',
         'Authorization': 'Bearer $_token',
       }).timeout(timeout);
@@ -141,7 +166,7 @@ class MetroApi {
     } on FormatException {
       throw MetroApiException('Invalid JSON', statusCode: response.statusCode);
     }
-    if (response.statusCode != 200) {
+    if (response.statusCode != expected) {
       final code = body is Map<String, dynamic> ? body['error'] as String? : null;
       throw MetroApiException('HTTP ${response.statusCode}', statusCode: response.statusCode, code: code);
     }

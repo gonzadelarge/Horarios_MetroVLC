@@ -10,7 +10,7 @@ import 'shell_controller.dart';
 class ShellBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut(ShellController.new);
+    Get.lazyPut(() => ShellController(Get.find(), Get.find()));
     Get.lazyPut(() => NearbyController(Get.find(), Get.find(), Get.find(), Get.find(), Get.find()));
     Get.lazyPut(() => HomeController(Get.find(), Get.find(), Get.find(), Get.find()));
     Get.lazyPut(

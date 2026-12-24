@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @about.
   ///
   /// In es, this message translates to:
-  /// **'Acerca de'**
+  /// **'Información'**
   String get about;
 
   /// No description provided for @addTrip.
@@ -793,6 +793,258 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{weekday}, {day} {month}'**
   String dayLong(String weekday, int day, String month);
+
+  /// No description provided for @guide.
+  ///
+  /// In es, this message translates to:
+  /// **'Guía de uso'**
+  String get guide;
+
+  /// No description provided for @suggestions.
+  ///
+  /// In es, this message translates to:
+  /// **'Buzón de sugerencias'**
+  String get suggestions;
+
+  /// No description provided for @seeGuide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver la guía'**
+  String get seeGuide;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get gotIt;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades de la versión {version}'**
+  String newsTitle(String version);
+
+  /// No description provided for @newsSuggestions.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué falla o qué echas en falta. Está en \"Información\".'**
+  String get newsSuggestions;
+
+  /// No description provided for @newsGuide.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que puedes hacer con la app. También en \"Información\".'**
+  String get newsGuide;
+
+  /// No description provided for @newsChristmasTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Horarios de Navidad'**
+  String get newsChristmasTitle;
+
+  /// No description provided for @newsChristmas.
+  ///
+  /// In es, this message translates to:
+  /// **'Con los trenes de la noche de Fin de Año.'**
+  String get newsChristmas;
+
+  /// No description provided for @newsFiraTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Fira València'**
+  String get newsFiraTitle;
+
+  /// No description provided for @newsFira.
+  ///
+  /// In es, this message translates to:
+  /// **'Trenes de la línea 4 del 26 de diciembre al 4 de enero.'**
+  String get newsFira;
+
+  /// No description provided for @newsImprovementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejoras'**
+  String get newsImprovementsTitle;
+
+  /// No description provided for @newsImprovements.
+  ///
+  /// In es, this message translates to:
+  /// **'En el servidor y en la app.'**
+  String get newsImprovements;
+
+  /// No description provided for @guideTripsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda tus trayectos'**
+  String get guideTripsTitle;
+
+  /// No description provided for @guideTrips.
+  ///
+  /// In es, this message translates to:
+  /// **'Pulsa + en Inicio y elige origen y destino. Verás los próximos trenes en los dos sentidos. Para quitar un trayecto, pulsa la x de su tarjeta.'**
+  String get guideTrips;
+
+  /// No description provided for @guideHome.
+  ///
+  /// In es, this message translates to:
+  /// **'El botón de la casa busca la estación más cercana y te muestra los trenes hacia casa. La primera vez eliges tu parada. Para cambiarla, mantén pulsado el botón.'**
+  String get guideHome;
+
+  /// No description provided for @guideGoTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pulsa el botón de la flecha y elige a qué parada vas. La app usa tu ubicación para buscar la estación más cercana y te muestra los trenes desde allí.'**
+  String get guideGoTo;
+
+  /// No description provided for @guideFavorites.
+  ///
+  /// In es, this message translates to:
+  /// **'El botón de la estrella guarda hasta 3 estaciones. Pulsa una para ver los trenes desde la estación más cercana a ti.'**
+  String get guideFavorites;
+
+  /// No description provided for @guideDayTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Horario completo'**
+  String get guideDayTitle;
+
+  /// No description provided for @guideDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Pulsa una tarjeta de Inicio para ver todos los trenes de hoy y de mañana, o elige otro día. En la pestaña Horarios puedes consultar cualquier trayecto sin guardarlo.'**
+  String get guideDay;
+
+  /// No description provided for @guideChangesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Transbordos'**
+  String get guideChangesTitle;
+
+  /// No description provided for @guideChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'En el horario completo, pulsa un tren para ver cada transbordo. Si hay otra ruta, el icono de arriba te deja elegir entre la más rápida y la de menos transbordos.'**
+  String get guideChanges;
+
+  /// No description provided for @guideIncidents.
+  ///
+  /// In es, this message translates to:
+  /// **'Los avisos de metrovalencia.es. El número del icono indica cuántos no has visto.'**
+  String get guideIncidents;
+
+  /// No description provided for @guideLocationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación'**
+  String get guideLocationTitle;
+
+  /// No description provided for @guideLocation.
+  ///
+  /// In es, this message translates to:
+  /// **'Si la activas, Inicio pone primero el trayecto que te interesa según dónde estés. También la usan los botones de la casa, la flecha y la estrella para saber desde qué estación sales. La ubicación no sale del móvil.'**
+  String get guideLocation;
+
+  /// No description provided for @guideOfflineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get guideOfflineTitle;
+
+  /// No description provided for @guideOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Los horarios que ya has consultado se quedan guardados en el móvil. Son horarios programados y pueden variar.'**
+  String get guideOffline;
+
+  /// No description provided for @suggestionIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué falla o qué echas en falta en la app.'**
+  String get suggestionIntro;
+
+  /// No description provided for @suggestionName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get suggestionName;
+
+  /// No description provided for @suggestionEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get suggestionEmail;
+
+  /// No description provided for @suggestionText.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje'**
+  String get suggestionText;
+
+  /// No description provided for @suggestionNameMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu nombre'**
+  String get suggestionNameMissing;
+
+  /// No description provided for @suggestionEmailWrong.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo válido'**
+  String get suggestionEmailWrong;
+
+  /// No description provided for @suggestionTextMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu mensaje'**
+  String get suggestionTextMissing;
+
+  /// No description provided for @suggestionPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaremos tu nombre y tu correo solo para gestionar tu mensaje y responderte. Se borran a los 3 meses, o antes si nos lo pides.'**
+  String get suggestionPrivacy;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get privacyPolicy;
+
+  /// No description provided for @suggestionSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar'**
+  String get suggestionSend;
+
+  /// No description provided for @suggestionSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando…'**
+  String get suggestionSending;
+
+  /// No description provided for @suggestionSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje enviado. Gracias.'**
+  String get suggestionSent;
+
+  /// No description provided for @suggestionFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo enviar. Inténtalo de nuevo.'**
+  String get suggestionFailed;
+
+  /// No description provided for @suggestionInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el correo y el mensaje'**
+  String get suggestionInvalid;
+
+  /// No description provided for @suggestionTooMany.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay demasiados mensajes ahora. Inténtalo más tarde.'**
+  String get suggestionTooMany;
 }
 
 class _AppLocalizationsDelegate

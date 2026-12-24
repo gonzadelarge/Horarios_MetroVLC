@@ -49,7 +49,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get incidents => 'Incidències';
 
   @override
-  String get about => 'Quant a';
+  String get about => 'Informació';
 
   @override
   String get addTrip => 'Afegir trajecte';
@@ -399,4 +399,147 @@ class AppLocalizationsCa extends AppLocalizations {
   String dayLong(String weekday, int day, String month) {
     return '$weekday, $day $month';
   }
+
+  @override
+  String get guide => 'Guia d\'ús';
+
+  @override
+  String get suggestions => 'Bústia de suggeriments';
+
+  @override
+  String get seeGuide => 'Veure la guia';
+
+  @override
+  String get gotIt => 'Entesos';
+
+  @override
+  String newsTitle(String version) {
+    return 'Novetats de la versió $version';
+  }
+
+  @override
+  String get newsSuggestions =>
+      'Conta\'ns què falla o què trobes a faltar. Està en \"Informació\".';
+
+  @override
+  String get newsGuide =>
+      'El que pots fer amb l\'app. També en \"Informació\".';
+
+  @override
+  String get newsChristmasTitle => 'Horaris de Nadal';
+
+  @override
+  String get newsChristmas => 'Amb els trens de la nit de Cap d\'Any.';
+
+  @override
+  String get newsFiraTitle => 'Fira València';
+
+  @override
+  String get newsFira =>
+      'Trens de la línia 4 del 26 de desembre al 4 de gener.';
+
+  @override
+  String get newsImprovementsTitle => 'Millores';
+
+  @override
+  String get newsImprovements => 'En el servidor i en l\'app.';
+
+  @override
+  String get guideTripsTitle => 'Guarda els teus trajectes';
+
+  @override
+  String get guideTrips =>
+      'Polsa + en Inici i tria origen i destí. Voràs els pròxims trens en els dos sentits. Per a llevar un trajecte, polsa la x de la seua targeta.';
+
+  @override
+  String get guideHome =>
+      'El botó de la casa busca l\'estació més pròxima i et mostra els trens cap a casa. La primera vegada tries la teua parada. Per a canviar-la, mantín polsat el botó.';
+
+  @override
+  String get guideGoTo =>
+      'Polsa el botó de la fletxa i tria a quina parada vas. L\'app usa la teua ubicació per a buscar l\'estació més pròxima i et mostra els trens des d\'allí.';
+
+  @override
+  String get guideFavorites =>
+      'El botó de l\'estrela guarda fins a 3 estacions. Polsa\'n una per a vore els trens des de l\'estació més pròxima a tu.';
+
+  @override
+  String get guideDayTitle => 'Horari complet';
+
+  @override
+  String get guideDay =>
+      'Polsa una targeta d\'Inici per a vore tots els trens de hui i de demà, o tria un altre dia. En la pestanya Horaris pots consultar qualsevol trajecte sense guardar-lo.';
+
+  @override
+  String get guideChangesTitle => 'Transbords';
+
+  @override
+  String get guideChanges =>
+      'En l\'horari complet, polsa un tren per a vore cada transbord. Si hi ha una altra ruta, la icona de dalt et deixa triar entre la més ràpida i la de menys transbords.';
+
+  @override
+  String get guideIncidents =>
+      'Els avisos de metrovalencia.es. El número de la icona indica quants no has vist.';
+
+  @override
+  String get guideLocationTitle => 'Ubicació';
+
+  @override
+  String get guideLocation =>
+      'Si l\'actives, Inici posa primer el trajecte que t\'interessa segons on estigues. També la usen els botons de la casa, la fletxa i l\'estrela per a saber des de quina estació ixes. La ubicació no ix del mòbil.';
+
+  @override
+  String get guideOfflineTitle => 'Sense connexió';
+
+  @override
+  String get guideOffline =>
+      'Els horaris que ja has consultat es queden guardats en el mòbil. Són horaris programats i poden variar.';
+
+  @override
+  String get suggestionIntro =>
+      'Conta\'ns què falla o què trobes a faltar en l\'app.';
+
+  @override
+  String get suggestionName => 'Nom';
+
+  @override
+  String get suggestionEmail => 'Correu electrònic';
+
+  @override
+  String get suggestionText => 'Missatge';
+
+  @override
+  String get suggestionNameMissing => 'Escriu el teu nom';
+
+  @override
+  String get suggestionEmailWrong => 'Escriu un correu vàlid';
+
+  @override
+  String get suggestionTextMissing => 'Escriu el teu missatge';
+
+  @override
+  String get suggestionPrivacy =>
+      'Usarem el teu nom i el teu correu només per a gestionar el teu missatge i respondre\'t. S\'esborren als 3 mesos, o abans si ens ho demanes.';
+
+  @override
+  String get privacyPolicy => 'Política de privacitat';
+
+  @override
+  String get suggestionSend => 'Enviar';
+
+  @override
+  String get suggestionSending => 'Enviant…';
+
+  @override
+  String get suggestionSent => 'Missatge enviat. Gràcies.';
+
+  @override
+  String get suggestionFailed => 'No s\'ha pogut enviar. Torna a intentar-ho.';
+
+  @override
+  String get suggestionInvalid => 'Revisa el correu i el missatge';
+
+  @override
+  String get suggestionTooMany =>
+      'Hi ha massa missatges ara. Torna a intentar-ho més tard.';
 }

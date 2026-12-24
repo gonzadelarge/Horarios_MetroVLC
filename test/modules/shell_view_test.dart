@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:horarios_metro_vlc/app/routes/app_pages.dart';
 import 'package:horarios_metro_vlc/app/routes/app_routes.dart';
 import 'package:horarios_metro_vlc/app/theme/app_theme.dart';
@@ -23,6 +25,7 @@ import 'package:horarios_metro_vlc/modules/home/go_to_controller.dart';
 import 'package:horarios_metro_vlc/modules/home/home_controller.dart';
 import 'package:horarios_metro_vlc/modules/home/nearby_controller.dart';
 import 'package:horarios_metro_vlc/modules/incidents/incidents_controller.dart';
+import 'package:horarios_metro_vlc/modules/release_notes/release_notes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -83,8 +86,10 @@ void main() {
     String timetableFile = 'timetable_arago_colon.json',
     String? timetableError,
     List<Locale> phoneLanguages = const [Locale('es', 'ES')],
+    bool releaseNotesSeen = true,
   }) async {
     final store = MemoryStore();
+    if (releaseNotesSeen) await store.write(releaseNotesKey, releaseNotesVersion);
     fakeApi = FakeApi(timetableFile: timetableFile)..timetableError = timetableError;
     final api = MetroApi(fakeApi.client, baseUrl: FakeApi.url, token: FakeApi.token, now: clock.now);
     final favorites = FavoritesRepository(store);
@@ -92,6 +97,7 @@ void main() {
       await favorites.add(t);
     }
     Get.put<Clock>(clock);
+    Get.put<MetroApi>(api);
     Get.put(StationRepository(api, store, clock));
     Get.put(TimetableRepository(api, store, clock));
     final homeRepo = Get.put(HomeStationRepository(store));
@@ -239,17 +245,133 @@ void main() {
     expect(find.text('1'), findsOneWidget);
   });
 
-  testWidgets('"Acerca de" shows the source notes and the feed date', (tester) async {
+  testWidgets('"Información" shows the source notes and the feed date', (tester) async {
+    // Tall enough for the whole page.
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await pumpApp(tester, trips: [trip]);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Acerca de'));
+    await tester.tap(find.byTooltip('Información'));
     await tester.pumpAndSettle();
 
     expect(find.text('App no oficial.'), findsOneWidget);
     expect(find.textContaining('Powered by MITRAMS'), findsOneWidget);
     expect(find.text('Datos de horarios actualizados el 24/11/2026'), findsOneWidget);
     expect(find.text('Avisos de metrovalencia.es'), findsOneWidget);
+  });
+
+  group('release notes', () {
+    testWidgets('are shown once, with the special timetables', (tester) async {
+      await pumpApp(tester, releaseNotesSeen: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Novedades de la versión 1.1.0'), findsOneWidget);
+      expect(find.text('Horarios de Navidad'), findsOneWidget);
+      expect(find.text('Fira València'), findsOneWidget);
+      await tester.tap(find.text('Entendido'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReleaseNotesDialog), findsNothing);
+
+      // The next start.
+      await showReleaseNotesOnce(Get.find<LocalStore>(), clock.now());
+      await tester.pumpAndSettle();
+      expect(find.byType(ReleaseNotesDialog), findsNothing);
+    });
+
+    testWidgets('open the guide', (tester) async {
+      await pumpApp(tester, releaseNotesSeen: false);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ver la guía'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Guarda tus trayectos'), findsOneWidget);
+    });
+
+    testWidgets('leave Christmas and Fira València out from 5 January on', (tester) async {
+      await pumpApp(tester);
+      showReleaseNotesOnce(MemoryStore(), DateTime(2027, 1, 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Buzón de sugerencias'), findsOneWidget);
+      expect(find.text('Horarios de Navidad'), findsNothing);
+      expect(find.text('Fira València'), findsNothing);
+    });
+
+    testWidgets('fit a narrow phone with large text, in Valencian', (tester) async {
+      tester.view.physicalSize = const Size(320, 560);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(tester);
+      setAppLocale(catalan);
+      showReleaseNotesOnce(MemoryStore(), DateTime(2026, 12, 24));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReleaseNotesDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('suggestion box', () {
+    Future<void> open(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      await tester.tap(find.byTooltip('Información'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buzón de sugerencias'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> fill(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextFormField).at(0), ' Ana ');
+      await tester.enterText(find.byType(TextFormField).at(1), 'ana@example.com ');
+      await tester.enterText(find.byType(TextFormField).at(2), 'Falta mi parada');
+    }
+
+    Iterable<dynamic> sent() => fakeApi.requests.where((r) => r.url.path == '/v2/suggestions');
+
+    testWidgets('asks for the three fields before sending', (tester) async {
+      await open(tester);
+      await tester.tap(find.text('Enviar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Escribe tu nombre'), findsOneWidget);
+      expect(find.text('Escribe un correo válido'), findsOneWidget);
+      expect(find.text('Escribe tu mensaje'), findsOneWidget);
+      expect(sent(), isEmpty);
+    });
+
+    testWidgets('sends the message and goes back', (tester) async {
+      await open(tester);
+      await fill(tester);
+      await tester.tap(find.text('Enviar'));
+      await tester.pumpAndSettle();
+
+      expect(jsonDecode(sent().single.body as String),
+          {'name': 'Ana', 'email': 'ana@example.com', 'text': 'Falta mi parada', 'appVersion': '1.1.0'});
+      expect(find.text('Mensaje enviado. Gracias.'), findsOneWidget);
+      expect(find.text('Enviar'), findsNothing);
+    });
+
+    testWidgets('keeps the text when it fails', (tester) async {
+      await open(tester);
+      await fill(tester);
+      fakeApi.suggestionStatus = 429;
+      await tester.tap(find.text('Enviar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hay demasiados mensajes ahora. Inténtalo más tarde.'), findsOneWidget);
+
+      fakeApi.down = true;
+      await tester.tap(find.text('Enviar'));
+      await tester.pumpAndSettle();
+      expect(find.text('No se pudo enviar. Inténtalo de nuevo.'), findsOneWidget);
+      expect(find.text('Falta mi parada'), findsOneWidget);
+    });
   });
 
   group('language', () {
@@ -261,10 +383,14 @@ void main() {
       expect(find.text('Incidències'), findsOneWidget);
     });
 
-    testWidgets('"Acerca de" switches to Valencià and back to the phone language', (tester) async {
+    testWidgets('"Información" switches to Valencià and back to the phone language', (tester) async {
+      // Tall enough for the whole page.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await pumpApp(tester, trips: [trip]);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Acerca de'));
+      await tester.tap(find.byTooltip('Información'));
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Valencià'));
@@ -272,7 +398,7 @@ void main() {
       await tester.tap(find.text('Valencià'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Quant a'), findsOneWidget);
+      expect(find.text('Informació'), findsOneWidget);
       expect(find.text("Dades d'horaris actualitzades el 24/11/2026"), findsOneWidget);
       expect(Get.find<LocalStore>().read<String>('language'), 'ca');
 
@@ -281,7 +407,7 @@ void main() {
       expect(find.text('Inici'), findsOneWidget);
       expect(find.text('Horaris'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Quant a'));
+      await tester.tap(find.byTooltip('Informació'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Idioma del mòbil'));
       await tester.pumpAndSettle();

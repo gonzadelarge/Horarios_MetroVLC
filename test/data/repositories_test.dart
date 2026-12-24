@@ -168,6 +168,26 @@ void main() {
       expect(names.indexOf('Àngel Guimerà'), lessThan(names.indexOf('Benimaclet')));
     });
 
+    test('a list saved by another version of the app is downloaded again', () async {
+      // 1.0.3 saved no version.
+      for (final old in [null, '1.0.9']) {
+        final repo = StationRepository(api(), store, clock);
+        await repo.getStations(force: true);
+        final entry = {...store.read<Map<String, dynamic>>('stations')!}..remove('appVersion');
+        if (old != null) entry['appVersion'] = old;
+        entry['items'] = [(entry['items'] as List).first];
+        await store.write('stations', entry);
+
+        fakeApi.down = true;
+        expect(await repo.getStations(), hasLength(1), reason: 'offline, the old list stays');
+        fakeApi.down = false;
+        expect(await repo.getStations(), hasLength(144));
+        final asked = fakeApi.requests.length;
+        await repo.getStations();
+        expect(fakeApi.requests, hasLength(asked), reason: 'only once');
+      }
+    });
+
     test('falls back to an old list when offline', () async {
       final repo = StationRepository(api(), store, clock);
       await repo.getStations();

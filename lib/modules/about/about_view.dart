@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../app/app_info.dart';
+import '../../app/routes/app_routes.dart';
 import '../../app/theme/app_theme.dart';
 import '../../data/repositories/station_repository.dart';
 import '../../data/repositories/timetable_repository.dart';
@@ -9,7 +10,7 @@ import '../../data/services/language_service.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/open_link.dart';
 
-/// App, version, the language and the source notes the NAP licence asks for.
+/// App, version, the guide, the suggestion box, the language and the source notes the NAP licence asks for.
 /// No binding: it only reads two repositories and [LanguageService].
 class AboutView extends StatelessWidget {
   const AboutView({super.key});
@@ -59,7 +60,8 @@ class AboutView extends StatelessWidget {
           const SizedBox(height: 2),
           Text(l10n.version(appVersion), style: note),
           const SizedBox(height: 16),
-          Text(l10n.unofficial, style: body),
+          _Page(icon: Icons.menu_book_rounded, label: l10n.guide, route: Routes.guide),
+          _Page(icon: Icons.mail_outline_rounded, label: l10n.suggestions, route: Routes.suggestions),
           _Section(title: l10n.timetables, t: t),
           Text(l10n.napText, style: body),
           if (date != null) ...[
@@ -74,8 +76,31 @@ class AboutView extends StatelessWidget {
           _Link(label: 'metrovalencia.es', url: metrovalenciaUrl),
           _Section(title: l10n.language, t: t),
           const _LanguagePicker(),
+          const SizedBox(height: 28),
+          Text(l10n.unofficial, style: TextStyle(fontSize: 12, color: t.muted)),
         ],
       ),
+    );
+  }
+}
+
+/// Row that opens another screen of the app.
+class _Page extends StatelessWidget {
+  const _Page({required this.icon, required this.label, required this.route});
+
+  final IconData icon;
+  final String label;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: t.accent),
+      title: Text(label, style: TextStyle(fontSize: 16, color: t.text)),
+      trailing: Icon(Icons.chevron_right_rounded, color: t.faint),
+      onTap: () => Get.toNamed(route),
     );
   }
 }
