@@ -417,7 +417,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newsSuggestions =>
-      'Cuéntanos qué falla o qué echas en falta. Está en \"Información\".';
+      'Cuenta qué falla o qué echas en falta. Está en \"Información\".';
 
   @override
   String get newsGuide =>
@@ -495,7 +495,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get suggestionIntro =>
-      'Cuéntanos qué falla o qué echas en falta en la app.';
+      'Cuenta qué falla o qué echas en falta en la app.';
 
   @override
   String get suggestionName => 'Nombre';
@@ -517,7 +517,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get suggestionPrivacy =>
-      'Usaremos tu nombre y tu correo solo para gestionar tu mensaje y responderte. Se borran a los 3 meses, o antes si nos lo pides.';
+      'Tus datos se usarán solo para gestionar tu mensaje y responderte. Se borran a los 3 meses, o antes si lo pides.';
 
   @override
   String get privacyPolicy => 'Política de privacidad';

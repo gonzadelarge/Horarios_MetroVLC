@@ -827,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @newsSuggestions.
   ///
   /// In es, this message translates to:
-  /// **'Cuéntanos qué falla o qué echas en falta. Está en \"Información\".'**
+  /// **'Cuenta qué falla o qué echas en falta. Está en \"Información\".'**
   String get newsSuggestions;
 
   /// No description provided for @newsGuide.
@@ -959,7 +959,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestionIntro.
   ///
   /// In es, this message translates to:
-  /// **'Cuéntanos qué falla o qué echas en falta en la app.'**
+  /// **'Cuenta qué falla o qué echas en falta en la app.'**
   String get suggestionIntro;
 
   /// No description provided for @suggestionName.
@@ -1001,7 +1001,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestionPrivacy.
   ///
   /// In es, this message translates to:
-  /// **'Usaremos tu nombre y tu correo solo para gestionar tu mensaje y responderte. Se borran a los 3 meses, o antes si nos lo pides.'**
+  /// **'Tus datos se usarán solo para gestionar tu mensaje y responderte. Se borran a los 3 meses, o antes si lo pides.'**
   String get suggestionPrivacy;
 
   /// No description provided for @privacyPolicy.
